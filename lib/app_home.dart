@@ -5,6 +5,7 @@ import 'features/calendar/presentation/screens/daily_calendar_screen.dart';
 import 'features/pomodoro/presentation/screens/pomodoro_screen.dart';
 import 'features/stats/presentation/screens/stats_screen.dart';
 import 'features/categories/presentation/screens/category_management_screen.dart';
+import 'features/schedule/presentation/screens/daily_schedule_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -23,6 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const PomodoroScreen(),
     const StatsScreen(),
     const CategoryManagementScreen(),
+    const DailyScheduleScreen(),
   ];
 
   @override
@@ -49,6 +51,10 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.folder),
             label: 'Categories',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.schedule),
+            label: 'Schedule',
           ),
         ],
       ),

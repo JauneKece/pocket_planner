@@ -12,6 +12,7 @@ import 'features/pomodoro/presentation/bloc/pomodoro_bloc.dart';
 import 'features/habits/presentation/bloc/habit_bloc.dart';
 import 'features/stats/presentation/bloc/stats_bloc.dart';
 import 'features/categories/presentation/bloc/category_bloc.dart';
+import 'features/schedule/presentation/bloc/daily_schedule_bloc.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 
 void main() async {
@@ -38,6 +39,9 @@ class MyApp extends StatelessWidget {
         BlocProvider<HabitBloc>(create: (context) => getIt<HabitBloc>()),
         BlocProvider<StatsBloc>(create: (context) => getIt<StatsBloc>()),
         BlocProvider<CategoryBloc>(create: (context) => getIt<CategoryBloc>()),
+        BlocProvider<DailyScheduleBloc>(
+          create: (context) => getIt<DailyScheduleBloc>(),
+        ),
         // Use singleton from getIt instead of creating new instance (Race condition fix)
         BlocProvider<ThemeCubit>(create: (context) => getIt<ThemeCubit>()),
       ],

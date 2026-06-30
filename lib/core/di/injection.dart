@@ -56,6 +56,11 @@ import '../../features/tasks/domain/repositories/recurrence_repository.dart';
 import '../../features/tasks/domain/usecases/create_recurrence_rule.dart';
 import '../../features/tasks/domain/usecases/generate_next_occurrence.dart';
 import '../../features/tasks/domain/usecases/get_sub_tasks.dart';
+import '../../features/schedule/data/dao/daily_schedule_dao.dart';
+import '../../features/schedule/data/repositories/daily_schedule_repository_impl.dart';
+import '../../features/schedule/domain/repositories/daily_schedule_repository.dart';
+import '../../features/schedule/domain/usecases/schedule_usecases.dart';
+import '../../features/schedule/presentation/bloc/daily_schedule_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -315,6 +320,46 @@ Future<void> setupDependencies() async {
     );
     getIt.registerSingleton<GetSubTasksUseCase>(
       GetSubTasksUseCase(getIt<TaskRepository>()),
+    );
+
+    // Daily Schedule DAOs & Repositories (Phase 2.4)
+    getIt.registerSingleton<DailyScheduleDao>(
+      DailyScheduleDao(getIt<Database>()),
+    );
+
+    getIt.registerSingleton<DailyScheduleRepository>(
+      DailyScheduleRepositoryImpl(
+        dailyScheduleDao: getIt<DailyScheduleDao>(),
+        timeBlockRepository: getIt<TimeBlockRepository>(),
+      ),
+    );
+
+    // Daily Schedule Use Cases (Phase 2.4)
+    getIt.registerSingleton<GetDailySchedule>(
+      GetDailySchedule(getIt<DailyScheduleRepository>()),
+    );
+    getIt.registerSingleton<AddTaskToSchedule>(
+      AddTaskToSchedule(getIt<DailyScheduleRepository>()),
+    );
+    getIt.registerSingleton<RemoveFromSchedule>(
+      RemoveFromSchedule(getIt<DailyScheduleRepository>()),
+    );
+    getIt.registerSingleton<MarkScheduleComplete>(
+      MarkScheduleComplete(getIt<DailyScheduleRepository>()),
+    );
+    getIt.registerSingleton<CheckScheduleConflicts>(
+      CheckScheduleConflicts(getIt<DailyScheduleRepository>()),
+    );
+
+    // Daily Schedule BLoC (Phase 2.4)
+    getIt.registerSingleton<DailyScheduleBloc>(
+      DailyScheduleBloc(
+        getDailySchedule: getIt<GetDailySchedule>(),
+        addTaskToSchedule: getIt<AddTaskToSchedule>(),
+        removeFromSchedule: getIt<RemoveFromSchedule>(),
+        markScheduleComplete: getIt<MarkScheduleComplete>(),
+        checkScheduleConflicts: getIt<CheckScheduleConflicts>(),
+      ),
     );
 
     // Theme Cubit (Phase 3.2)

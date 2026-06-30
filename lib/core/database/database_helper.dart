@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -143,6 +143,54 @@ class DatabaseHelper {
     await db.execute(
       'CREATE INDEX idx_recurrence_task ON recurrence_rules(task_id)',
     );
+
+    // Daily schedule items table (Phase 2.4)
+    await db.execute('''
+      CREATE TABLE daily_schedule_items (
+        id TEXT PRIMARY KEY,
+        task_id TEXT NOT NULL,
+        scheduled_date TEXT NOT NULL,
+        start_time TEXT NOT NULL,
+        end_time TEXT NOT NULL,
+        notes TEXT,
+        completed INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        FOREIGN KEY (task_id) REFERENCES tasks(id),
+        UNIQUE (task_id, scheduled_date, start_time, end_time)
+      )
+    ''');
+
+    await db.execute(
+      'CREATE INDEX idx_daily_schedule_date ON daily_schedule_items(scheduled_date)',
+    );
+
+    await db.execute(
+      'CREATE INDEX idx_daily_schedule_task ON daily_schedule_items(task_id)',
+    );
+
+    // Schedule conflicts table (Phase 2.4)
+    await db.execute('''
+      CREATE TABLE schedule_conflicts (
+        id TEXT PRIMARY KEY,
+        schedule_item_id TEXT NOT NULL,
+        time_block_id TEXT NOT NULL,
+        conflict_type TEXT NOT NULL,
+        resolved INTEGER DEFAULT 0,
+        resolution_action TEXT,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY (schedule_item_id) REFERENCES daily_schedule_items(id),
+        FOREIGN KEY (time_block_id) REFERENCES time_blocks(id)
+      )
+    ''');
+
+    await db.execute(
+      'CREATE INDEX idx_schedule_conflicts_schedule ON schedule_conflicts(schedule_item_id)',
+    );
+
+    await db.execute(
+      'CREATE INDEX idx_schedule_conflicts_block ON schedule_conflicts(time_block_id)',
+    );
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -166,6 +214,56 @@ class DatabaseHelper {
 
       await db.execute(
         'CREATE INDEX idx_recurrence_task ON recurrence_rules(task_id)',
+      );
+    }
+
+    if (oldVersion < 3) {
+      // Add daily_schedule_items table for Phase 2.4
+      await db.execute('''
+        CREATE TABLE daily_schedule_items (
+          id TEXT PRIMARY KEY,
+          task_id TEXT NOT NULL,
+          scheduled_date TEXT NOT NULL,
+          hour_of_day INTEGER NOT NULL,
+          order_index INTEGER NOT NULL,
+          notes TEXT,
+          completed INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          FOREIGN KEY (task_id) REFERENCES tasks(id),
+          UNIQUE (task_id, scheduled_date, hour_of_day, order_index)
+        )
+      ''');
+
+      await db.execute(
+        'CREATE INDEX idx_daily_schedule_date ON daily_schedule_items(scheduled_date)',
+      );
+
+      await db.execute(
+        'CREATE INDEX idx_daily_schedule_task ON daily_schedule_items(task_id)',
+      );
+
+      // Add schedule_conflicts table for tracking conflicts
+      await db.execute('''
+        CREATE TABLE schedule_conflicts (
+          id TEXT PRIMARY KEY,
+          schedule_item_id TEXT NOT NULL,
+          time_block_id TEXT NOT NULL,
+          conflict_type TEXT NOT NULL,
+          resolved INTEGER DEFAULT 0,
+          resolution_action TEXT,
+          created_at INTEGER NOT NULL,
+          FOREIGN KEY (schedule_item_id) REFERENCES daily_schedule_items(id),
+          FOREIGN KEY (time_block_id) REFERENCES time_blocks(id)
+        )
+      ''');
+
+      await db.execute(
+        'CREATE INDEX idx_schedule_conflicts_schedule ON schedule_conflicts(schedule_item_id)',
+      );
+
+      await db.execute(
+        'CREATE INDEX idx_schedule_conflicts_block ON schedule_conflicts(time_block_id)',
       );
     }
   }
