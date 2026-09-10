@@ -86,6 +86,45 @@ class DailyScheduleRepositoryImpl implements DailyScheduleRepository {
         scheduleEnd.minute,
       );
 
+      // Check for overlaps with existing daily schedule items
+      final existingScheduleItems = await dailyScheduleDao.getDailySchedule(scheduledDate);
+      for (final existing in existingScheduleItems) {
+        final existingStart = timeFormat.parse(existing.startTime);
+        final existingEnd = timeFormat.parse(existing.endTime);
+
+        final existingStartDt = DateTime(
+          date.year,
+          date.month,
+          date.day,
+          existingStart.hour,
+          existingStart.minute,
+        );
+        final existingEndDt = DateTime(
+          date.year,
+          date.month,
+          date.day,
+          existingEnd.hour,
+          existingEnd.minute,
+        );
+
+        if (_timeRangesOverlap(
+          scheduleStartDt,
+          scheduleEndDt,
+          existingStartDt,
+          existingEndDt,
+        )) {
+          conflicts.add(
+            ScheduleConflict(
+              id: '${existing.id}_conflict',
+              scheduleItemId: existing.id,
+              timeBlockId: '',
+              conflictType: 'overlap',
+              createdAt: DateTime.now(),
+            ),
+          );
+        }
+      }
+
       // Get all time blocks for that day
       final timeBlocks = await timeBlockRepository.getTimeBlocksByDate(date);
 

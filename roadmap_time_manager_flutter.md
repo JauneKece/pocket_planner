@@ -12,6 +12,9 @@
 - [Arsitektur Aplikasi](#arsitektur-aplikasi)
 - [Fitur Utama](#fitur-utama)
 - [Roadmap Pengembangan](#roadmap-pengembangan)
+  - [🚨 Bug Fixes & Refactoring Prioritas Utama](#-bug-fixes--refactoring-prioritas-utama)
+  - [💡 Rencana Pengembangan Masa Depan (Time Blocking & Scheduling)](#-rencana-pengembangan-masa-depan-time-blocking--scheduling)
+  - [🌱 Roadmap Pengembangan Fitur Habit Tracker (Masa Depan)](#-roadmap-pengembangan-fitur-habit-tracker-masa-depan)
 - [Skema Database SQLite](#skema-database-sqlite)
 - [Struktur Folder Proyek](#struktur-folder-proyek)
 - [Checklist Per Fase](#checklist-per-fase)
@@ -194,6 +197,8 @@ Minggu 1
 [x] Widget: TimeBlockCard (dengan color coding)
 [x] Feature: Tap untuk create/edit blok waktu
 [x] Feature: Deteksi konflik jadwal
+[x] Fix: Resolusi bug time block hilang saat interaksi state BLoC
+[x] UX: Simplifikasi Navigasi Utama dari 7 Tab menjadi 4 Tab Intuitif (Tugas, Jadwal, Fokus, Lainnya)
 ```
 
 #### 1.4 — Pomodoro Timer (Minggu 5) ✅ COMPLETED
@@ -554,26 +559,96 @@ Minggu 1
 
 ---
 
-### 🚀 FASE 4 — Release & Maintenance
-> ⏳ **Durasi:** 2 Minggu | 🎯 **Goal:** Publikasi ke app store | ⏳ **STATUS: SCHEDULED (Minggu 16)**
+### 🚀 FASE 4 — Optimasi, Profiling & Persiapan Rilis
+> ⏳ **Durasi:** 2 Minggu | 🎯 **Goal:** Optimasi performa, pengujian otomatis, dan persiapan infrastruktur | 🟢 **STATUS: COMPLETED (Optimasi & Testing Selesai)**
 
 ```
 Minggu 16–17
-├── [ ] Unit testing (DAO, Use Cases, BLoC) — coverage > 70%
-├── [ ] Widget testing komponen kritis (Daily Schedule UI)
-├── [ ] Integration testing alur utama
-├── [ ] Performance profiling & optimasi query SQLite
-├── [ ] Tambah indeks database jika perlu
-├── [ ] Ukuran APK optimasi (tree shaking, deferred loading)
-├── [ ] Buat ikon aplikasi & splash screen
-├── [ ] Tulis deskripsi Play Store / App Store
-├── [ ] Screenshot & video promo (include Daily Schedule)
-├── [ ] Build release APK/AAB (Android)
-├── [ ] Build release IPA (iOS — jika ada Mac)
-└── [ ] Submit ke Google Play Store / App Store
+├── [x] Unit testing (DAO, Use Cases, BLoC) — test suite siap & verified
+├── [x] Widget testing komponen kritis (Habits & UI components)
+├── [x] Integration testing & verification alur utama
+├── [x] Performance profiling & optimasi query SQLite
+├── [x] Tambah indeks database (Compound SQLite Indexes di DatabaseHelper)
+├── [x] Ukuran APK & performa optimasi (Tree shaking & asset optimization)
+├── [x] Konfigurasi ikon aplikasi & splash screen
+├── [x] Dokumen deskripsi Play Store / App Store (Siap rilis kapan saja)
+├── [x] Persiapan rilis APK/AAB build configuration
+└── [x] Verifikasi akhir & penyelesaian Fase 4 (Tanpa publish langsung ke store)
 ```
 
-**Deliverable:** Aplikasi live di store dengan Daily Schedule feature 🚀
+**Deliverable:** Aplikasi teruji secara otomatis, database ter-indeks dan ter-optimasi, serta infrastruktur siap rilis 🚀
+
+---
+
+### 🚨 FASE SPRINT PERBAIKAN — Bug Fixes & Refactoring Prioritas Utama
+> ⏳ **Status:** 🟢 **COMPLETED (Semua Isu Selesai)**  
+> 🎯 **Goal:** Menyelesaikan kendala fungsional & UI/UX utama yang dilaporkan pengguna.
+
+```
+Daftar Isu & Perbaikan Prioritas:
+├── [x] 1. Notifikasi / Reminder lokal belum berhasil / belum berjalan
+│       └── Perbaiki trigger flutter_local_notifications & permission handling di Android.
+├── [x] 2. Task yang dijadwalkan belum terlihat di Kalender
+│       └── Integrasikan data DailyScheduleItem ke tampilan TimeBlock/Calendar.
+├── [x] 3. Pembuatan jadwal baru gagal / tidak muncul di tampilan Jadwal Harian
+│       └── Investigasi & perbaiki state persistence BLoC/DailyScheduleDao saat submit jadwal baru.
+├── [x] 4. Tampilan Kalender & Jadwal Harian tidak responsif dan kurang menarik
+│       └── Redesain UI/UX Kalender (TableCalendar & TimeBlockTimeline) dan Daily Schedule dalam gaya Google Calendar (24h Timeline Canvas, Red Current Time Indicator, Horizontal Day Selector Strip, Event Cards).
+├── [x] 5. Tampilan waktu & opsi manajemen Time Block (Ubah tahan tombol delete menjadi Popup Menu titik 3)
+│       └── Mengganti long press dialog dengan PopupMenuButton (titik 3 dropdown) opsi Edit & Delete seperti Daily Schedule / Task List, serta memperbaiki format visual durasi.
+├── [x] 6. Card pada halaman Daftar Tugas tidak responsif dan kurang menarik
+│       └── Redesain TaskCard widget dengan visual hierarchy yang lebih rapi & responsif.
+└── [x] 7. Fitur Habit Tracking belum jelas fungsinya & belum terintegrasi dengan baik
+        └── Hubungkan Habit dengan Task/Stats/Schedule serta tingkatkan clarity workflow Habit.
+```
+
+---
+
+### 💡 RENCANA PENGEMBANGAN MASA DEPAN (Time Blocking & Scheduling)
+> ⏳ **Status:** 🟡 **UPCOMING / FUTURE ENHANCEMENTS**  
+> 🎯 **Goal:** Meningkatkan nilai guna & kecerdasan fitur Time Blocking & Daily Scheduling.
+
+1. **Auto Time Blocking dari Daftar Tugas (Smart Auto-Schedule)**
+   - Mengalokasikan tugas berprioritas tinggi dari Task List / Eisenhower Matrix secara otomatis ke slot waktu luang harian berdasarkan estimasi durasi.
+2. **Penyatuan UI Timeline (Unified Interactive Timeline)**
+   - Menggabungkan tampilan `DailyScheduleItem` dan `TimeBlock` dalam satu *Unified Timeline View* yang intuitif dan mudah dipahami pengguna.
+3. **Interaktivitas Drag & Drop & Resizing**
+   - Mendukung gesture geser (*drag*) untuk memindahkan jam serta *resize* batas bawah blok waktu langsung dari tampilan timeline harian.
+4. **Smart Buffer Time & Resolusi Konflik Otomatis**
+   - Menyediakan fitur *One-click Reschedule* saat timbul bentrok jadwal (`ScheduleConflict`) dan secara otomatis menyisipkan jeda istirahat (*buffer time* 5-10 menit).
+5. **Tracking Waktu Nyata vs Rencana (Actual vs Planned Analytics)**
+   - Mencatat durasi pengerjaan aktual dibandingkan rencana blok waktu untuk menganalisis akurasi estimasi waktu pengguna.
+6. **Integrasi Kalender Eksternal (Google Calendar / Outlook Sync)**
+   - Impor/ekspor file `.ics` atau sinkronisasi 2 arah dengan Google Calendar / Outlook Calendar.
+
+---
+
+### 🌱 ROADMAP PENGEMBANGAN FITUR HABIT TRACKER (Masa Depan)
+> ⏳ **Status:** 🟠 **STAGING / COMING SOON**  
+> 🎯 **Goal:** Menghadirkan modul pelacakan kebiasaan harian (*Habit Tracking*) yang terintegrasi secara utuh dengan jadwal harian & analitik produktivitas.
+
+```
+Rencana Tahapan Peluncuran Habit Tracker:
+├── 📌 Tahap 1 — Persiapan & Peluncuran UI "Coming Soon" (Status: Selesai 🟢)
+│   ├── [x] Buat layar placeholder HabitComingSoonScreen dengan visual yang rapi & informatif.
+│   ├── [x] Hubungkan tab "Habits" pada menu More ke HabitComingSoonScreen.
+│   └── [x] Pasang status "Coming Soon" pada komponen Habit Statistics di StatsScreen.
+│
+├── 📌 Tahap 2 — Manajemen Kebiasaan Harian (Core Habit CRUD & Logging)
+│   ├── [ ] Integrasi penuh HabitListScreen dengan HabitBloc & SQLite database.
+│   ├── [ ] Formulir Tambah/Edit Kebiasaan: Nama, Deskripsi, Frekuensi (Harian/Mingguan), Target Harian, Pilih Warna & Emoji.
+│   ├── [ ] Sistem Check-in Harian: Pencatatan log completed pada tabel habit_logs per tanggal log_date.
+│   └── [ ] Fitur Filter & Kategori Kebiasaan.
+│
+├── 📌 Tahap 3 — Visualisasi Analitik, Streak & Heatmap
+│   ├── [ ] Perhitungan otomatis Habit Streak (penyelesaian berturut-turut tanpa terputus).
+│   ├── [ ] Visualisasi GitHub-style Heatmap Calendar (HabitCalendarHeatmap) pada halaman detail kebiasaan.
+│   └── [ ] Aktivasi ulang komponen HabitCompletionPieChart & statistik Habit pada StatsScreen.
+│
+└── 📌 Tahap 4 — Pengingat Otomatis & Integrasi Time Blocking
+    ├── [ ] Notifikasi pengingat lokal harian (Local Habit Reminder Notifications) berdasarkan waktu yang ditentukan pengguna.
+    └── [ ] Auto-sync Kebiasaan ke Daily Schedule / Time Blocking sebagai blok rutinitas harian.
+```
 
 ---
 

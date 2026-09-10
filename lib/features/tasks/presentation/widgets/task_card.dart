@@ -26,149 +26,98 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: theme.dividerColor.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header: Title and Priority
+              // Header: Priority & Category Chips Row
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      task.title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   PriorityBadge(priority: task.priority),
-                ],
-              ),
-              const SizedBox(height: 8),
-
-              // Category badge (if available)
-              if (task.categoryId != null)
-                BlocBuilder<CategoryBloc, CategoryState>(
-                  builder: (context, state) {
-                    Category? displayCategory = category;
-
-                    if (displayCategory == null &&
-                        state is CategoryLoadedState) {
-                      displayCategory = state.categories.firstWhere(
-                        (cat) => cat.id == task.categoryId,
-                        orElse: () => Category(
-                          id: '',
-                          name: 'Unknown',
-                          color: Colors.grey.value,
-                          createdAt: DateTime.now(),
-                        ),
-                      );
-                    }
-
-                    if (displayCategory != null &&
-                        displayCategory.id.isNotEmpty) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Color(
-                            displayCategory.color,
-                          ).withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (displayCategory.icon != null) ...[
-                              Text(
-                                displayCategory.icon!,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                              const SizedBox(width: 4),
-                            ],
-                            Text(
-                              displayCategory.name,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Color(displayCategory.color),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    return const SizedBox();
-                  },
-                )
-              else
-                const SizedBox(height: 0),
-              const SizedBox(height: 8),
-
-              // Description (if available)
-              if (task.description != null && task.description!.isNotEmpty)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      task.description!,
-                      style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-
-              // Bottom row: Due date, Status, and Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Due Date
-                  if (task.dueDate != null)
-                    Flexible(
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.calendar_today,
-                            size: 14,
-                            color: AppColors.grey500,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              DateFormat('dd MMM yyyy').format(task.dueDate!),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.grey500,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   const SizedBox(width: 8),
+                  if (task.categoryId != null)
+                    BlocBuilder<CategoryBloc, CategoryState>(
+                      builder: (context, state) {
+                        Category? displayCategory = category;
 
-                  // Status Badge
-                  StatusBadge(status: task.status),
+                        if (displayCategory == null &&
+                            state is CategoryLoadedState) {
+                          displayCategory = state.categories.firstWhere(
+                            (cat) => cat.id == task.categoryId,
+                            orElse: () => Category(
+                              id: '',
+                              name: 'General',
+                              color: Colors.grey.value,
+                              createdAt: DateTime.now(),
+                            ),
+                          );
+                        }
 
-                  const SizedBox(width: 8),
-
-                  // Actions
+                        if (displayCategory != null &&
+                            displayCategory.id.isNotEmpty) {
+                          final categoryColor = Color(displayCategory.color);
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: categoryColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (displayCategory.icon != null) ...[
+                                  Text(
+                                    displayCategory.icon!,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  const SizedBox(width: 4),
+                                ],
+                                Text(
+                                  displayCategory.name,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: categoryColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        return const SizedBox();
+                      },
+                    ),
+                  const Spacer(),
+                  // Actions Menu
                   PopupMenuButton<String>(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    icon: Icon(
+                      Icons.more_vert,
+                      size: 20,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
                     onSelected: (value) {
                       if (value == 'complete' && onComplete != null) {
                         onComplete!();
@@ -180,14 +129,88 @@ class TaskCard extends StatelessWidget {
                       if (task.status != AppConstants.taskStatusDone)
                         const PopupMenuItem(
                           value: 'complete',
-                          child: Text('Complete'),
+                          child: Row(
+                            children: [
+                              Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
+                              SizedBox(width: 8),
+                              Text('Complete'),
+                            ],
+                          ),
                         ),
                       const PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete'),
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                            SizedBox(width: 8),
+                            Text('Delete', style: TextStyle(color: Colors.red)),
+                          ],
+                        ),
                       ),
                     ],
                   ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // Title
+              Text(
+                task.title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  decoration: task.status == AppConstants.taskStatusDone
+                      ? TextDecoration.lineThrough
+                      : null,
+                  color: task.status == AppConstants.taskStatusDone
+                      ? (isDark ? Colors.grey[500] : Colors.grey[600])
+                      : null,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+
+              // Description (if available)
+              if (task.description != null && task.description!.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  task.description!,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 12),
+
+              // Bottom Footer: Due date & Status
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (task.dueDate != null)
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 14,
+                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          DateFormat('dd MMM yyyy').format(task.dueDate!),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: isDark ? Colors.grey[400] : Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    const SizedBox(),
+                  StatusBadge(status: task.status),
                 ],
               ),
             ],

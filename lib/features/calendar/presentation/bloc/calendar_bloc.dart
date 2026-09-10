@@ -15,6 +15,8 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
   final DeleteTimeBlock deleteTimeBlock;
   final GetConflictingBlocks getConflictingBlocks;
 
+  DateTime _selectedDate = DateTime.now();
+
   CalendarBloc({
     required this.getTimeBlocks,
     required this.getTimeBlocksByDate,
@@ -38,8 +40,9 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
   ) async {
     emit(CalendarLoading());
     try {
+      _selectedDate = DateTime.now();
       final blocks = await getTimeBlocks.call();
-      emit(TimeBlocksLoaded(blocks, DateTime.now()));
+      emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
       emit(CalendarError(e.toString()));
     }
@@ -51,8 +54,9 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
   ) async {
     emit(CalendarLoading());
     try {
+      _selectedDate = event.date;
       final blocks = await getTimeBlocksByDate.call(event.date);
-      emit(TimeBlocksLoaded(blocks, event.date));
+      emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
       emit(CalendarError(e.toString()));
     }
@@ -71,8 +75,8 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
       }
 
       await createTimeBlock.call(event.block);
-      emit(TimeBlockCreated(event.block));
-      add(RefreshTimeBlocksEvent());
+      final blocks = await getTimeBlocksByDate.call(_selectedDate);
+      emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
       emit(CalendarError(e.toString()));
     }
@@ -90,8 +94,8 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
       }
 
       await updateTimeBlock.call(event.block);
-      emit(TimeBlockUpdated(event.block));
-      add(RefreshTimeBlocksEvent());
+      final blocks = await getTimeBlocksByDate.call(_selectedDate);
+      emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
       emit(CalendarError(e.toString()));
     }
@@ -103,8 +107,8 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
   ) async {
     try {
       await deleteTimeBlock.call(event.blockId);
-      emit(TimeBlockDeleted(event.blockId));
-      add(RefreshTimeBlocksEvent());
+      final blocks = await getTimeBlocksByDate.call(_selectedDate);
+      emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
       emit(CalendarError(e.toString()));
     }
@@ -114,6 +118,7 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
     ChangeSelectedDateEvent event,
     Emitter<CalendarState> emit,
   ) async {
+    _selectedDate = event.date;
     add(LoadTimeBlocksByDateEvent(event.date));
   }
 
@@ -121,9 +126,7 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
     RefreshTimeBlocksEvent event,
     Emitter<CalendarState> emit,
   ) async {
-    if (state is TimeBlocksLoaded) {
-      final currentState = state as TimeBlocksLoaded;
-      add(LoadTimeBlocksByDateEvent(currentState.selectedDate));
-    }
+    final blocks = await getTimeBlocksByDate.call(_selectedDate);
+    emit(TimeBlocksLoaded(blocks, _selectedDate));
   }
 }

@@ -7,6 +7,8 @@ import '../../domain/usecases/update_task.dart';
 import '../../domain/usecases/delete_task.dart';
 import '../../domain/usecases/complete_task.dart';
 
+import '../../../../shared/services/notification_service.dart';
+
 part 'task_event.dart';
 part 'task_state.dart';
 
@@ -68,6 +70,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   ) async {
     try {
       await createTask.call(event.task);
+      if (event.task.dueDate != null) {
+        NotificationService().scheduleTaskDeadlineNotification(
+          taskId: event.task.id,
+          taskTitle: event.task.title,
+          deadline: event.task.dueDate!,
+          isOneDayBefore: true,
+        );
+      }
       emit(TaskAdded(event.task));
       add(LoadTasksEvent());
     } catch (e) {
@@ -81,6 +91,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   ) async {
     try {
       await updateTask.call(event.task);
+      if (event.task.dueDate != null) {
+        NotificationService().scheduleTaskDeadlineNotification(
+          taskId: event.task.id,
+          taskTitle: event.task.title,
+          deadline: event.task.dueDate!,
+          isOneDayBefore: true,
+        );
+      }
       emit(TaskUpdated(event.task));
       add(LoadTasksEvent());
     } catch (e) {

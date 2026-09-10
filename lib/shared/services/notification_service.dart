@@ -59,6 +59,18 @@ class NotificationService {
     );
   }
 
+  /// Request notification permissions (Android 13+ & iOS)
+  Future<bool> requestPermissions() async {
+    final androidImplementation =
+        _flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    if (androidImplementation != null) {
+      final granted = await androidImplementation.requestNotificationsPermission();
+      return granted ?? false;
+    }
+    return true;
+  }
+
   /// Show immediate notification for task deadline
   Future<void> showTaskDeadlineNotification({
     required String taskId,

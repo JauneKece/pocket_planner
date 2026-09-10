@@ -99,6 +99,7 @@ class _HabitListScreenState extends State<HabitListScreen> {
                             completed: true,
                           ),
                         );
+                        context.read<HabitBloc>().add(const GetActiveHabitsEvent());
                       },
                       onEdit: () {
                         Navigator.of(context).push(

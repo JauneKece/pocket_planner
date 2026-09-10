@@ -118,7 +118,13 @@ class DatabaseHelper {
       'CREATE INDEX idx_time_blocks_date ON time_blocks(start_time)',
     );
     await db.execute(
+      'CREATE INDEX idx_time_blocks_end ON time_blocks(end_time)',
+    );
+    await db.execute(
       'CREATE INDEX idx_habit_logs_date ON habit_logs(log_date)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_habit_logs_habit_date ON habit_logs(habit_id, log_date)',
     );
     await db.execute(
       'CREATE INDEX idx_pomodoro_task ON pomodoro_sessions(task_id)',

@@ -4,7 +4,6 @@ import '../bloc/stats_bloc.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/task_completion_chart.dart';
 import '../widgets/pomodoro_sessions_chart.dart';
-import '../widgets/habit_completion_pie_chart.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({Key? key}) : super(key: key);
@@ -100,20 +99,10 @@ class _StatsScreenState extends State<StatsScreen>
                       ),
                       const SizedBox(height: 24),
 
-                      // Habit Stats Section
+                      // Habit Stats Section (Coming Soon)
                       _buildSectionTitle('Habit Statistics'),
                       const SizedBox(height: 12),
-                      _buildHabitStatsGrid(state.habitStats),
-                      const SizedBox(height: 24),
-
-                      // Habit Completion Chart
-                      _buildSectionTitle('Habit Completion Rate'),
-                      const SizedBox(height: 12),
-                      HabitCompletionPieChart(
-                        habitCompletionRates:
-                            state.habitStats.habitCompletionRates,
-                        activeHabits: state.habitStats.activeHabits,
-                      ),
+                      _buildHabitComingSoonCard(),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -258,6 +247,84 @@ class _StatsScreenState extends State<StatsScreen>
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildHabitComingSoonCard() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  color: colorScheme.primary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Habit Analytics',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Statistik & grafik performa kebiasaan harian akan hadir bersama rilis fitur Habit Tracker.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'COMING SOON',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

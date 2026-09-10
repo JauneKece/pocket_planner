@@ -56,8 +56,8 @@ class DailyScheduleBloc extends Bloc<DailyScheduleEvent, DailyScheduleState> {
       }
 
       await addTaskToSchedule.call(event.scheduleItem);
-      emit(ScheduleItemAdded(event.scheduleItem));
-      add(LoadDailyScheduleEvent(event.scheduleItem.scheduledDate));
+      final updatedScheduleItems = await getDailySchedule.call(event.scheduleItem.scheduledDate);
+      emit(DailyScheduleLoaded(updatedScheduleItems, event.scheduleItem.scheduledDate));
     } catch (e) {
       emit(DailyScheduleError(e.toString()));
     }
@@ -68,8 +68,16 @@ class DailyScheduleBloc extends Bloc<DailyScheduleEvent, DailyScheduleState> {
     Emitter<DailyScheduleState> emit,
   ) async {
     try {
+      final currentState = state;
+      String? currentDate;
+      if (currentState is DailyScheduleLoaded) {
+        currentDate = currentState.scheduledDate;
+      }
       await removeFromSchedule.call(event.scheduleItemId);
-      emit(ScheduleItemRemoved(event.scheduleItemId));
+      if (currentDate != null) {
+        final scheduleItems = await getDailySchedule.call(currentDate);
+        emit(DailyScheduleLoaded(scheduleItems, currentDate));
+      }
     } catch (e) {
       emit(DailyScheduleError(e.toString()));
     }
@@ -80,8 +88,16 @@ class DailyScheduleBloc extends Bloc<DailyScheduleEvent, DailyScheduleState> {
     Emitter<DailyScheduleState> emit,
   ) async {
     try {
+      final currentState = state;
+      String? currentDate;
+      if (currentState is DailyScheduleLoaded) {
+        currentDate = currentState.scheduledDate;
+      }
       await markScheduleComplete.call(event.scheduleItemId, event.completed);
-      emit(ScheduleItemCompleted(event.scheduleItemId, event.completed));
+      if (currentDate != null) {
+        final scheduleItems = await getDailySchedule.call(currentDate);
+        emit(DailyScheduleLoaded(scheduleItems, currentDate));
+      }
     } catch (e) {
       emit(DailyScheduleError(e.toString()));
     }

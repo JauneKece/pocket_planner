@@ -10,6 +10,7 @@ import '../../domain/entities/daily_schedule_item.dart';
 import '../bloc/daily_schedule_bloc.dart';
 import '../bloc/daily_schedule_event.dart';
 import '../bloc/daily_schedule_state.dart';
+import '../widgets/hourly_timeline.dart';
 import '../widgets/task_picker_dialog.dart';
 
 class DailyScheduleScreen extends StatefulWidget {
@@ -21,6 +22,8 @@ class DailyScheduleScreen extends StatefulWidget {
 
 class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
   late DateTime _selectedDate;
+  static const int _initialPage = 1000; // Large center page index for infinite scrolling
+  late PageController _weekPageController = PageController(initialPage: _initialPage);
   final Map<String, Task> _taskMap = {};
   String? _selectedStartTime;
   String? _selectedEndTime;
@@ -29,10 +32,16 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
   void initState() {
     super.initState();
     _selectedDate = DateTime.now();
+    _weekPageController = PageController(initialPage: _initialPage);
     _loadInitialData();
     // Ensure tasks are loaded before showing TaskPickerDialog
-    // so selecting a time range will proceed to task selection.
     context.read<TaskBloc>().add(LoadTasksEvent());
+  }
+
+  @override
+  void dispose() {
+    _weekPageController.dispose();
+    super.dispose();
   }
 
   void _loadInitialData() {
@@ -42,6 +51,87 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
 
   String _getFormattedDate(DateTime date) {
     return DateFormat('yyyy-MM-dd').format(date);
+  }
+
+  void _showMonthPickerModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        DateTime tempFocusedDay = _selectedDate;
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Handle indicator
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[400],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Pilih Tanggal & Bulan',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  TableCalendar(
+                    firstDay: DateTime.utc(2020, 1, 1),
+                    lastDay: DateTime.utc(2030, 12, 31),
+                    focusedDay: tempFocusedDay,
+                    selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
+                    onDaySelected: (selectedDay, focusedDay) {
+                      setState(() {
+                        _selectedDate = selectedDay;
+                      });
+                      _loadInitialData();
+                      Navigator.pop(context);
+                    },
+                    onPageChanged: (focusedDay) {
+                      setModalState(() {
+                        tempFocusedDay = focusedDay;
+                      });
+                    },
+                    headerStyle: const HeaderStyle(
+                      formatButtonVisible: false,
+                      titleCentered: true,
+                      leftChevronIcon: Icon(Icons.chevron_left),
+                      rightChevronIcon: Icon(Icons.chevron_right),
+                      titleTextStyle: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    calendarStyle: CalendarStyle(
+                      selectedDecoration: BoxDecoration(
+                        color: Theme.of(context).primaryColor,
+                        shape: BoxShape.circle,
+                      ),
+                      todayDecoration: BoxDecoration(
+                        color: Theme.of(context).primaryColor.withOpacity(0.4),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   void _showTimePickerDialog() {
@@ -59,8 +149,24 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
     });
   }
 
-  void _showTaskPickerDialog() {
+  Future<void> _showTaskPickerDialog() async {
     if (_selectedStartTime == null || _selectedEndTime == null) {
+      _resetTimeSelection();
+      return;
+    }
+
+    // Pre-check for time range conflict before opening task picker dialog
+    final conflicts = await context.read<DailyScheduleBloc>().checkScheduleConflicts.call(
+      _getFormattedDate(_selectedDate),
+      _selectedStartTime!,
+      _selectedEndTime!,
+    );
+
+    if (conflicts.isNotEmpty) {
+      _showErrorDialog(
+        'Jadwal Bentrok!',
+        'Slot waktu ${_selectedStartTime} - ${_selectedEndTime} bentrok dengan jadwal lain yang sudah ada.',
+      );
       _resetTimeSelection();
       return;
     }
@@ -133,7 +239,11 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
         content: Text(message),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Navigator.pop(context);
+              // Ensure daily schedule stays loaded
+              _loadInitialData();
+            },
             child: const Text('OK'),
           ),
         ],
@@ -143,74 +253,72 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isToday = isSameDay(_selectedDate, DateTime.now());
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Daily Schedule'),
+        title: InkWell(
+          onTap: _showMonthPickerModal,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.calendar_today_rounded, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  DateFormat('MMMM yyyy').format(_selectedDate),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.arrow_drop_down, size: 20),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          if (!isToday)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _selectedDate = DateTime.now();
+                  });
+                  _loadInitialData();
+                },
+                icon: const Icon(Icons.today_rounded, size: 18),
+                label: const Text('Today'),
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.primaryColor,
+                ),
+              ),
+            ),
+        ],
         centerTitle: false,
         elevation: 0,
       ),
       body: Column(
         children: [
-          // Calendar
-          Container(
-            color: Colors.grey[50],
-            padding: const EdgeInsets.all(8),
-            child: TableCalendar(
-              firstDay: DateTime.utc(2020, 1, 1),
-              lastDay: DateTime.utc(2030, 12, 31),
-              focusedDay: _selectedDate,
-              selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
-              onDaySelected: (selectedDay, focusedDay) {
-                setState(() {
-                  _selectedDate = selectedDay;
-                });
-                _loadInitialData();
-              },
-              headerStyle: HeaderStyle(
-                formatButtonVisible: false,
-                titleCentered: true,
-                leftChevronIcon: const Icon(
-                  Icons.chevron_left,
-                  color: Colors.black87,
-                  size: 24,
-                ),
-                rightChevronIcon: const Icon(
-                  Icons.chevron_right,
-                  color: Colors.black87,
-                  size: 24,
-                ),
-                titleTextStyle: const TextStyle(
-                  color: Colors.black87,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              calendarStyle: CalendarStyle(
-                selectedDecoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor,
-                  shape: BoxShape.circle,
-                ),
-                selectedTextStyle: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-                todayDecoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withOpacity(0.5),
-                  shape: BoxShape.circle,
-                ),
-                todayTextStyle: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-                defaultTextStyle: const TextStyle(color: Colors.black87),
-                weekendTextStyle: const TextStyle(color: Colors.black87),
-                outsideTextStyle: const TextStyle(color: Colors.grey),
-              ),
-            ),
-          ),
-          // Timeline view
+          // Google Calendar Style Horizontal Day Selector Strip
+          _buildDaySelectorStrip(),
+
+          // Divider
+          Divider(height: 1, color: theme.dividerColor.withOpacity(0.2)),
+
+          // 24H Hourly Timeline
           Expanded(
-            child: BlocBuilder<DailyScheduleBloc, DailyScheduleState>(
+            child: BlocConsumer<DailyScheduleBloc, DailyScheduleState>(
+              listener: (context, state) {
+                if (state is ConflictDetected) {
+                  _showErrorDialog(
+                    'Schedule Conflict!',
+                    'The specified time conflicts with an existing schedule or time block on this date.',
+                  );
+                }
+              },
               builder: (context, state) {
                 if (state is DailyScheduleLoading) {
                   return const Center(child: CircularProgressIndicator());
@@ -224,6 +332,18 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                     }
                   }
 
+                  // Build conflict map
+                  final conflictHours = <int, bool>{};
+                  for (final item in state.scheduleItems) {
+                    final parts = item.startTime.split(':');
+                    if (parts.isNotEmpty) {
+                      final h = int.tryParse(parts.first);
+                      if (h != null && item.completed == false) {
+                        // Mark slot hours if needed
+                      }
+                    }
+                  }
+
                   return RefreshIndicator(
                     onRefresh: () async {
                       final dateStr = _getFormattedDate(_selectedDate);
@@ -231,20 +351,44 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                         RefreshScheduleEvent(dateStr),
                       );
                     },
-                    child: _buildTimelineView(state.scheduleItems),
+                    child: HourlyTimeline(
+                      scheduleItems: state.scheduleItems,
+                      taskMap: _taskMap,
+                      conflictHours: conflictHours,
+                      selectedDate: _selectedDate,
+                      onAddTask: (hour) => () {
+                        setState(() {
+                          _selectedStartTime =
+                              '${hour.toString().padLeft(2, '0')}:00';
+                          _selectedEndTime =
+                              '${(hour + 1).toString().padLeft(2, '0')}:00';
+                        });
+                        _showTaskPickerDialog();
+                      },
+                      onRemoveTask: (item) {
+                        context.read<DailyScheduleBloc>().add(
+                          RemoveFromScheduleEvent(item.id),
+                        );
+                      },
+                      onCompleteTask: (itemId, completed) {
+                        context.read<DailyScheduleBloc>().add(
+                          MarkScheduleCompleteEvent(itemId, completed),
+                        );
+                      },
+                    ),
                   );
                 } else if (state is DailyScheduleError) {
                   return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.error, size: 48, color: Colors.red[300]),
+                        Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
                         const SizedBox(height: 16),
                         Text('Error: ${state.message}'),
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: _loadInitialData,
-                          child: const Text('Retry'),
+                          child: const Text('Try Again'),
                         ),
                       ],
                     ),
@@ -257,9 +401,119 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _showTimePickerDialog,
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('New Schedule'),
+      ),
+    );
+  }
+
+  Widget _buildDaySelectorStrip() {
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      height: 75,
+      child: PageView.builder(
+        controller: _weekPageController,
+        onPageChanged: (pageIndex) {
+          final weekOffset = pageIndex - _initialPage;
+          final newDate = DateTime.now().add(Duration(days: weekOffset * 7));
+          setState(() {
+            _selectedDate = newDate;
+          });
+          _loadInitialData();
+        },
+        itemBuilder: (context, pageIndex) {
+          final weekOffset = pageIndex - _initialPage;
+          final baseDate = DateTime.now().add(Duration(days: weekOffset * 7));
+          final startOfWeek = baseDate.subtract(
+            Duration(days: baseDate.weekday - 1),
+          );
+          final days = List.generate(
+            7,
+            (index) => startOfWeek.add(Duration(days: index)),
+          );
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: days.map((day) {
+                final isSelected = isSameDay(day, _selectedDate);
+                final isToday = isSameDay(day, DateTime.now());
+                final dayName =
+                    DateFormat('E').format(day).substring(0, 1); // M, T, W...
+
+                return InkWell(
+                  onTap: () {
+                    setState(() {
+                      _selectedDate = day;
+                    });
+                    _loadInitialData();
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? theme.primaryColor
+                          : (isToday
+                              ? theme.primaryColor.withOpacity(0.12)
+                              : null),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          dayName,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: isSelected
+                                ? Colors.white
+                                : (isToday
+                                    ? theme.primaryColor
+                                    : Colors.grey[600]),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? Colors.white.withOpacity(0.2)
+                                : Colors.transparent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '${day.day}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (isToday
+                                      ? theme.primaryColor
+                                      : theme.textTheme.bodyMedium?.color),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          );
+        },
       ),
     );
   }
@@ -487,95 +741,135 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
 
     return AlertDialog(
       title: const Text('Select Time Range'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Start Time Card
-          Card(
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Start Time',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _startTime,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: () => _pickTime(true),
-                    icon: const Icon(Icons.access_time),
-                    label: const Text('Change'),
-                  ),
-                ],
+      contentPadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      content: SizedBox(
+        width: MediaQuery.of(context).size.width * 0.85,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Start Time Card
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          // End Time Card
-          Card(
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'End Time',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _endTime,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: () => _pickTime(false),
-                    icon: const Icon(Icons.access_time),
-                    label: const Text('Change'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (!isValid)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  Icon(Icons.warning, color: Colors.orange[700], size: 20),
-                  const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      _getErrorMessage(),
-                      style: TextStyle(color: Colors.orange[700], fontSize: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Start Time',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Text(
+                          _startTime,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _pickTime(true),
+                    icon: const Icon(Icons.edit_calendar, size: 14),
+                    label: const Text('Change', style: TextStyle(fontSize: 12)),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-        ],
+            const SizedBox(height: 12),
+            // End Time Card
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'End Time',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Text(
+                          _endTime,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _pickTime(false),
+                    icon: const Icon(Icons.edit_calendar, size: 14),
+                    label: const Text('Change', style: TextStyle(fontSize: 12)),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!isValid)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning, color: Colors.orange[700], size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _getErrorMessage(),
+                        style: TextStyle(color: Colors.orange[700], fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

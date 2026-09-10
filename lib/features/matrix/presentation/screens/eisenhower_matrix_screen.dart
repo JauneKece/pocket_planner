@@ -30,10 +30,19 @@ class _EisenhowerMatrixScreenState extends State<EisenhowerMatrixScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Eisenhower Matrix'),
         centerTitle: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () => context.read<TaskBloc>().add(LoadTasksEvent()),
+            tooltip: 'Refresh Matrix',
+          ),
+        ],
       ),
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
@@ -57,48 +66,72 @@ class _EisenhowerMatrixScreenState extends State<EisenhowerMatrixScreen> {
               0,
             );
 
-            return SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    // Header legend
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Organize your tasks by urgency and importance',
-                            style: TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Matrix grid
-                    Column(
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final quadrantHeight = (constraints.maxHeight - 100) / 2;
+                final effectiveHeight = quadrantHeight < 280.0 ? 280.0 : quadrantHeight;
+
+                return SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Top row
-                        SizedBox(
-                          height: 350,
+                        // Header description banner
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                            ),
+                          ),
                           child: Row(
                             children: [
-                              // Quadrant 1: Urgent & Important (Do First)
+                              Icon(
+                                Icons.lightbulb_outline,
+                                color: theme.colorScheme.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Prioritize tasks effectively based on Urgency and Importance.',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: theme.colorScheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Quadrants Grid
+                        SizedBox(
+                          height: effectiveHeight,
+                          child: Row(
+                            children: [
                               Expanded(
                                 child: QuadrantCard(
                                   title: 'Do First',
                                   subtitle: 'Urgent & Important',
+                                  icon: Icons.local_fire_department,
                                   color: const Color(0xFFEF4444),
                                   tasks: urgentImportantTasks,
                                   quadrantId: 1,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              // Quadrant 2: Not Urgent & Important (Schedule)
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: QuadrantCard(
                                   title: 'Schedule',
                                   subtitle: 'Not Urgent & Important',
+                                  icon: Icons.calendar_today,
                                   color: const Color(0xFF3B82F6),
                                   tasks: notUrgentImportantTasks,
                                   quadrantId: 2,
@@ -107,28 +140,27 @@ class _EisenhowerMatrixScreenState extends State<EisenhowerMatrixScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        // Bottom row
+                        const SizedBox(height: 10),
                         SizedBox(
-                          height: 350,
+                          height: effectiveHeight,
                           child: Row(
                             children: [
-                              // Quadrant 3: Urgent & Not Important (Delegate)
                               Expanded(
                                 child: QuadrantCard(
                                   title: 'Delegate',
                                   subtitle: 'Urgent & Not Important',
+                                  icon: Icons.people_outline,
                                   color: const Color(0xFFF59E0B),
                                   tasks: urgentNotImportantTasks,
                                   quadrantId: 3,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              // Quadrant 4: Not Urgent & Not Important (Eliminate)
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: QuadrantCard(
                                   title: 'Eliminate',
                                   subtitle: 'Not Urgent & Not Important',
+                                  icon: Icons.delete_outline,
                                   color: const Color(0xFF6B7280),
                                   tasks: notUrgentNotImportantTasks,
                                   quadrantId: 4,
@@ -139,9 +171,9 @@ class _EisenhowerMatrixScreenState extends State<EisenhowerMatrixScreen> {
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             );
           } else if (state is TaskError) {
             return Center(child: Text('Error: ${state.message}'));
