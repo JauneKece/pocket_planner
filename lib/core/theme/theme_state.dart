@@ -15,5 +15,6 @@ class ThemeLoaded extends ThemeState {
 
   const ThemeLoaded(this.themeMode);
 
+  @override
   List<Object?> get props => [themeMode];
 }

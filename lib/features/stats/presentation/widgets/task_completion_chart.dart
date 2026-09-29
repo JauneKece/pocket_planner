@@ -4,8 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 class TaskCompletionChart extends StatelessWidget {
   final Map<DateTime, int> dailyCompletion;
 
-  const TaskCompletionChart({required this.dailyCompletion, Key? key})
-    : super(key: key);
+  const TaskCompletionChart({required this.dailyCompletion, super.key});
 
   @override
   Widget build(BuildContext context) {

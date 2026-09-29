@@ -7,7 +7,7 @@ import '../widgets/add_edit_category_dialog.dart';
 import '../../domain/entities/category.dart';
 
 class CategoryManagementScreen extends StatelessWidget {
-  const CategoryManagementScreen({Key? key}) : super(key: key);
+  const CategoryManagementScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

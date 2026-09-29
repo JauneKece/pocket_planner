@@ -8,8 +8,8 @@ class HabitCompletionPieChart extends StatelessWidget {
   const HabitCompletionPieChart({
     required this.habitCompletionRates,
     required this.activeHabits,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

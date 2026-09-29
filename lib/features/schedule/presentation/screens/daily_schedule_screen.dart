@@ -14,7 +14,7 @@ import '../widgets/hourly_timeline.dart';
 import '../widgets/task_picker_dialog.dart';
 
 class DailyScheduleScreen extends StatefulWidget {
-  const DailyScheduleScreen({Key? key}) : super(key: key);
+  const DailyScheduleScreen({super.key});
 
   @override
   State<DailyScheduleScreen> createState() => _DailyScheduleScreenState();
@@ -22,8 +22,11 @@ class DailyScheduleScreen extends StatefulWidget {
 
 class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
   late DateTime _selectedDate;
-  static const int _initialPage = 1000; // Large center page index for infinite scrolling
-  late PageController _weekPageController = PageController(initialPage: _initialPage);
+  static const int _initialPage =
+      1000; // Large center page index for infinite scrolling
+  late PageController _weekPageController = PageController(
+    initialPage: _initialPage,
+  );
   final Map<String, Task> _taskMap = {};
   String? _selectedStartTime;
   String? _selectedEndTime;
@@ -82,15 +85,16 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                   Text(
                     'Pilih Tanggal & Bulan',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TableCalendar(
                     firstDay: DateTime.utc(2020, 1, 1),
                     lastDay: DateTime.utc(2030, 12, 31),
                     focusedDay: tempFocusedDay,
-                    selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
+                    selectedDayPredicate: (day) =>
+                        isSameDay(_selectedDate, day),
                     onDaySelected: (selectedDay, focusedDay) {
                       setState(() {
                         _selectedDate = selectedDay;
@@ -119,7 +123,9 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                         shape: BoxShape.circle,
                       ),
                       todayDecoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withOpacity(0.4),
+                        color: Theme.of(
+                          context,
+                        ).primaryColor.withValues(alpha: 0.4),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -156,16 +162,19 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
     }
 
     // Pre-check for time range conflict before opening task picker dialog
-    final conflicts = await context.read<DailyScheduleBloc>().checkScheduleConflicts.call(
-      _getFormattedDate(_selectedDate),
-      _selectedStartTime!,
-      _selectedEndTime!,
-    );
+    final conflicts = await context
+        .read<DailyScheduleBloc>()
+        .checkScheduleConflicts
+        .call(
+          _getFormattedDate(_selectedDate),
+          _selectedStartTime!,
+          _selectedEndTime!,
+        );
 
     if (conflicts.isNotEmpty) {
       _showErrorDialog(
         'Jadwal Bentrok!',
-        'Slot waktu ${_selectedStartTime} - ${_selectedEndTime} bentrok dengan jadwal lain yang sudah ada.',
+        'Slot waktu $_selectedStartTime - $_selectedEndTime bentrok dengan jadwal lain yang sudah ada.',
       );
       _resetTimeSelection();
       return;
@@ -270,7 +279,10 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                 const SizedBox(width: 8),
                 Text(
                   DateFormat('MMMM yyyy').format(_selectedDate),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.arrow_drop_down, size: 20),
@@ -306,7 +318,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
           _buildDaySelectorStrip(),
 
           // Divider
-          Divider(height: 1, color: theme.dividerColor.withOpacity(0.2)),
+          Divider(height: 1, color: theme.dividerColor.withValues(alpha: 0.2)),
 
           // 24H Hourly Timeline
           Expanded(
@@ -382,7 +394,11 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
+                        Icon(
+                          Icons.error_outline,
+                          size: 48,
+                          color: Colors.red[300],
+                        ),
                         const SizedBox(height: 16),
                         Text('Error: ${state.message}'),
                         const SizedBox(height: 16),
@@ -442,8 +458,9 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
               children: days.map((day) {
                 final isSelected = isSameDay(day, _selectedDate);
                 final isToday = isSameDay(day, DateTime.now());
-                final dayName =
-                    DateFormat('E').format(day).substring(0, 1); // M, T, W...
+                final dayName = DateFormat(
+                  'E',
+                ).format(day).substring(0, 1); // M, T, W...
 
                 return InkWell(
                   onTap: () {
@@ -463,8 +480,8 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                       color: isSelected
                           ? theme.primaryColor
                           : (isToday
-                              ? theme.primaryColor.withOpacity(0.12)
-                              : null),
+                                ? theme.primaryColor.withValues(alpha: 0.12)
+                                : null),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -478,8 +495,8 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                             color: isSelected
                                 ? Colors.white
                                 : (isToday
-                                    ? theme.primaryColor
-                                    : Colors.grey[600]),
+                                      ? theme.primaryColor
+                                      : Colors.grey[600]),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -489,7 +506,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? Colors.white.withOpacity(0.2)
+                                ? Colors.white.withValues(alpha: 0.2)
                                 : Colors.transparent,
                             shape: BoxShape.circle,
                           ),
@@ -501,8 +518,8 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                               color: isSelected
                                   ? Colors.white
                                   : (isToday
-                                      ? theme.primaryColor
-                                      : theme.textTheme.bodyMedium?.color),
+                                        ? theme.primaryColor
+                                        : theme.textTheme.bodyMedium?.color),
                             ),
                           ),
                         ),
@@ -558,7 +575,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _buildScheduleItemCard(item, task),
                 );
-              }).toList(),
+              }),
           ],
         ),
       ),
@@ -680,7 +697,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
 }
 
 class TimePickerDialog extends StatefulWidget {
-  const TimePickerDialog({Key? key}) : super(key: key);
+  const TimePickerDialog({super.key});
 
   @override
   State<TimePickerDialog> createState() => _TimePickerDialogState();
@@ -753,7 +770,9 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.2),
                 ),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -768,7 +787,9 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         Text(
@@ -788,7 +809,10 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                     icon: const Icon(Icons.edit_calendar, size: 14),
                     label: const Text('Change', style: TextStyle(fontSize: 12)),
                     style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(
@@ -806,7 +830,9 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.2),
                 ),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -821,7 +847,9 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         Text(
@@ -841,7 +869,10 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                     icon: const Icon(Icons.edit_calendar, size: 14),
                     label: const Text('Change', style: TextStyle(fontSize: 12)),
                     style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       shape: RoundedRectangleBorder(
@@ -862,7 +893,10 @@ class _TimePickerDialogState extends State<TimePickerDialog> {
                     Expanded(
                       child: Text(
                         _getErrorMessage(),
-                        style: TextStyle(color: Colors.orange[700], fontSize: 11),
+                        style: TextStyle(
+                          color: Colors.orange[700],
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                   ],

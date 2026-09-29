@@ -10,13 +10,13 @@ class ScheduleTaskCard extends StatelessWidget {
   final ValueChanged<bool>? onCompleted;
 
   const ScheduleTaskCard({
-    Key? key,
+    super.key,
     required this.scheduleItem,
     required this.task,
     required this.onTap,
     this.onDelete,
     this.onCompleted,
-  }) : super(key: key);
+  });
 
   String _getPriorityLabel(int priority) {
     switch (priority) {
@@ -59,21 +59,18 @@ class ScheduleTaskCard extends StatelessWidget {
         ? (isDark ? const Color(0xFF2D2D3A) : Colors.grey[200]!)
         : (isDark ? const Color(0xFF1E1E2E) : const Color(0xFFF3F4F6));
     final borderColor = isDone
-        ? Colors.grey.withOpacity(0.3)
-        : accentColor.withOpacity(0.5);
+        ? Colors.grey.withValues(alpha: 0.3)
+        : accentColor.withValues(alpha: 0.5);
 
     return Container(
       margin: const EdgeInsets.only(top: 2, bottom: 2, right: 4),
       decoration: BoxDecoration(
         color: cardBgColor,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: borderColor,
-          width: 1.2,
-        ),
+        border: Border.all(color: borderColor, width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -85,10 +82,7 @@ class ScheduleTaskCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Left Bar Accent (Solid Priority Color)
-            Container(
-              width: 5,
-              color: isDone ? Colors.grey : accentColor,
-            ),
+            Container(width: 5, color: isDone ? Colors.grey : accentColor),
             const SizedBox(width: 6),
             // Checkbox
             Center(
@@ -148,7 +142,9 @@ class ScheduleTaskCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: isDone
                                 ? Colors.grey
-                                : (isDark ? Colors.grey[300] : Colors.grey[700]),
+                                : (isDark
+                                      ? Colors.grey[300]
+                                      : Colors.grey[700]),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -158,7 +154,7 @@ class ScheduleTaskCard extends StatelessWidget {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: accentColor.withOpacity(0.2),
+                            color: accentColor.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -197,7 +193,11 @@ class ScheduleTaskCard extends StatelessWidget {
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline, color: Colors.red, size: 18),
+                          Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                            size: 18,
+                          ),
                           SizedBox(width: 8),
                           Text('Delete', style: TextStyle(color: Colors.red)),
                         ],

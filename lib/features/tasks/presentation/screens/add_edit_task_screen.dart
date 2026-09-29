@@ -11,7 +11,7 @@ import 'package:pocket_planner/features/categories/presentation/widgets/category
 class AddEditTaskScreen extends StatefulWidget {
   final Task? task;
 
-  const AddEditTaskScreen({Key? key, this.task}) : super(key: key);
+  const AddEditTaskScreen({super.key, this.task});
 
   @override
   State<AddEditTaskScreen> createState() => _AddEditTaskScreenState();
@@ -219,7 +219,7 @@ class _AddEditTaskScreenState extends State<AddEditTaskScreen> {
                                 selected: isSelected,
                               ),
                             );
-                          }).toList(),
+                          }),
                         ],
                       ),
                     );

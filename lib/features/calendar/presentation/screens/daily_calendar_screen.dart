@@ -7,7 +7,7 @@ import '../widgets/time_block_card.dart';
 import 'add_edit_time_block_screen.dart';
 
 class DailyCalendarScreen extends StatefulWidget {
-  const DailyCalendarScreen({Key? key}) : super(key: key);
+  const DailyCalendarScreen({super.key});
 
   @override
   State<DailyCalendarScreen> createState() => _DailyCalendarScreenState();
@@ -16,7 +16,9 @@ class DailyCalendarScreen extends StatefulWidget {
 class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
   late DateTime _selectedDate;
   static const int _initialPage = 1000;
-  late PageController _weekPageController = PageController(initialPage: _initialPage);
+  late PageController _weekPageController = PageController(
+    initialPage: _initialPage,
+  );
 
   @override
   void initState() {
@@ -60,15 +62,16 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                   Text(
                     'Pilih Tanggal & Bulan',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TableCalendar(
                     firstDay: DateTime.utc(2020, 1, 1),
                     lastDay: DateTime.utc(2030, 12, 31),
                     focusedDay: tempFocusedDay,
-                    selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
+                    selectedDayPredicate: (day) =>
+                        isSameDay(_selectedDate, day),
                     onDaySelected: (selectedDay, focusedDay) {
                       setState(() {
                         _selectedDate = selectedDay;
@@ -99,7 +102,9 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                         shape: BoxShape.circle,
                       ),
                       todayDecoration: BoxDecoration(
-                        color: Theme.of(context).primaryColor.withOpacity(0.4),
+                        color: Theme.of(
+                          context,
+                        ).primaryColor.withValues(alpha: 0.4),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -133,7 +138,10 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                 const SizedBox(width: 8),
                 Text(
                   DateFormat('MMMM yyyy').format(_selectedDate),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.arrow_drop_down, size: 20),
@@ -170,7 +178,7 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
           // Google Calendar Style Horizontal Day Selector Strip
           _buildDaySelectorStrip(),
 
-          Divider(height: 1, color: theme.dividerColor.withOpacity(0.2)),
+          Divider(height: 1, color: theme.dividerColor.withValues(alpha: 0.2)),
 
           // Time Blocks List
           Expanded(
@@ -293,8 +301,8 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                       color: isSelected
                           ? theme.primaryColor
                           : (isToday
-                              ? theme.primaryColor.withOpacity(0.12)
-                              : null),
+                                ? theme.primaryColor.withValues(alpha: 0.12)
+                                : null),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -308,8 +316,8 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                             color: isSelected
                                 ? Colors.white
                                 : (isToday
-                                    ? theme.primaryColor
-                                    : Colors.grey[600]),
+                                      ? theme.primaryColor
+                                      : Colors.grey[600]),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -319,7 +327,7 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? Colors.white.withOpacity(0.2)
+                                ? Colors.white.withValues(alpha: 0.2)
                                 : Colors.transparent,
                             shape: BoxShape.circle,
                           ),
@@ -331,8 +339,8 @@ class _DailyCalendarScreenState extends State<DailyCalendarScreen> {
                               color: isSelected
                                   ? Colors.white
                                   : (isToday
-                                      ? theme.primaryColor
-                                      : theme.textTheme.bodyMedium?.color),
+                                        ? theme.primaryColor
+                                        : theme.textTheme.bodyMedium?.color),
                             ),
                           ),
                         ),

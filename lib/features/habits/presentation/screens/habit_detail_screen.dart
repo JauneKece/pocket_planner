@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/habit.dart';
 import '../bloc/habit_detail_cubit.dart';
 import '../widgets/habit_calendar_heatmap.dart';
 import '../widgets/streak_badge.dart';
@@ -9,7 +8,7 @@ import 'add_edit_habit_screen.dart';
 class HabitDetailScreen extends StatefulWidget {
   final String habitId;
 
-  const HabitDetailScreen({Key? key, required this.habitId}) : super(key: key);
+  const HabitDetailScreen({super.key, required this.habitId});
 
   @override
   State<HabitDetailScreen> createState() => _HabitDetailScreenState();
@@ -117,7 +116,7 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: Color(state.habit.color).withOpacity(0.1),
+                        color: Color(state.habit.color).withValues(alpha: 0.1),
                         borderRadius: const BorderRadius.only(
                           bottomLeft: Radius.circular(20),
                           bottomRight: Radius.circular(20),
@@ -182,7 +181,7 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.blue.withOpacity(0.2),
+                                  color: Colors.blue.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -211,7 +210,7 @@ class _HabitDetailScreenState extends State<HabitDetailScreen> {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: isCompletedToday
-                                  ? Colors.green.withOpacity(0.1)
+                                  ? Colors.green.withValues(alpha: 0.1)
                                   : Colors.grey[200],
                               borderRadius: BorderRadius.circular(12),
                             ),

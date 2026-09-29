@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../../domain/entities/habit.dart';
 import '../../domain/entities/habit_log.dart';
@@ -8,6 +9,7 @@ import '../../domain/usecases/get_active_habits.dart';
 import '../../domain/usecases/get_habit_streak.dart';
 import '../../domain/usecases/log_habit_completion.dart';
 import '../../domain/usecases/update_habit.dart';
+import '../../../../shared/services/notification_service.dart';
 import 'habit_event.dart';
 import 'habit_state.dart';
 
@@ -55,6 +57,8 @@ class HabitBloc extends Bloc<HabitEvent, HabitState> {
   ) async {
     try {
       await createHabit(event.habit);
+      // Schedule notification if reminder time is set
+      await _scheduleHabitNotification(event.habit);
       emit(const HabitSuccess('Habit created successfully'));
       // Reload habits
       add(const GetActiveHabitsEvent());
@@ -69,6 +73,8 @@ class HabitBloc extends Bloc<HabitEvent, HabitState> {
   ) async {
     try {
       await updateHabit(event.habit);
+      // Reschedule or cancel notification based on updated reminderTime
+      await _scheduleHabitNotification(event.habit);
       emit(const HabitSuccess('Habit updated successfully'));
       // Reload habits
       add(const GetActiveHabitsEvent());
@@ -83,6 +89,12 @@ class HabitBloc extends Bloc<HabitEvent, HabitState> {
   ) async {
     try {
       await deleteHabit(event.habitId);
+      // Cancel any scheduled notification for this habit
+      try {
+        await NotificationService().cancelHabitReminder(event.habitId);
+      } catch (e) {
+        debugPrint('[HabitBloc] Failed to cancel notification: $e');
+      }
       emit(const HabitSuccess('Habit deleted successfully'));
       // Reload habits
       add(const GetActiveHabitsEvent());
@@ -133,6 +145,33 @@ class HabitBloc extends Bloc<HabitEvent, HabitState> {
       add(const GetActiveHabitsEvent());
     } catch (e) {
       emit(HabitError('Failed to toggle habit: ${e.toString()}'));
+    }
+  }
+
+  /// Schedule (or cancel) a daily reminder notification for the given habit.
+  Future<void> _scheduleHabitNotification(Habit habit) async {
+    final reminderTime = habit.reminderTime;
+    if (reminderTime == null || reminderTime.isEmpty) {
+      // No reminder set — cancel any existing one
+      try {
+        await NotificationService().cancelHabitReminder(habit.id);
+      } catch (_) {}
+      return;
+    }
+
+    try {
+      final parts = reminderTime.split(':');
+      if (parts.length != 2) return;
+      final hour = int.parse(parts[0]);
+      final minute = int.parse(parts[1]);
+      await NotificationService().scheduleHabitReminder(
+        habitId: habit.id,
+        habitName: habit.name,
+        reminderHour: hour,
+        reminderMinute: minute,
+      );
+    } catch (e) {
+      debugPrint('[HabitBloc] Failed to schedule habit reminder: $e');
     }
   }
 }

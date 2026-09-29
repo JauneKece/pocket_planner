@@ -10,8 +10,8 @@ class CategoryChip extends StatelessWidget {
     required this.category,
     this.onTap,
     this.selected = false,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

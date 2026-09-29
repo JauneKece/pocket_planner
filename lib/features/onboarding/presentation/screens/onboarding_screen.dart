@@ -6,8 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onComplete;
 
-  const OnboardingScreen({Key? key, required this.onComplete})
-    : super(key: key);
+  const OnboardingScreen({super.key, required this.onComplete});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -59,7 +58,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final size = MediaQuery.of(context).size;
 
     return Scaffold(
       body: Stack(
@@ -72,31 +70,31 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             },
             children: [
               _buildPage(
-                title: '📝 Task Manager',
+                title: '📋 Tasks & Eisenhower Matrix',
                 description:
-                    'Create, organize, and complete your tasks with priority levels and due dates.',
+                    'Organize your priorities effortlessly with Eisenhower Quadrants, categories, and due date reminders.',
                 color: theme.colorScheme.primary,
                 image: _buildTaskIcon(),
               ),
               _buildPage(
-                title: '🔄 Pomodoro Timer',
+                title: '📅 Daily Schedule & Time Blocks',
                 description:
-                    'Use the Pomodoro technique to focus on work with timed intervals and breaks.',
+                    'Plan your day hour-by-hour using interactive 24h timeline canvas and real-time conflict detection.',
+                color: const Color(0xFF00897B),
+                image: _buildScheduleIcon(),
+              ),
+              _buildPage(
+                title: '⏱️ Pomodoro Focus Timer',
+                description:
+                    'Maximize productivity with customizable focus sessions, short/long breaks, and session completion tracking.',
                 color: theme.colorScheme.secondary,
                 image: _buildPomodoroIcon(),
               ),
               _buildPage(
-                title: '📊 Habit Tracker',
+                title: '📊 Productivity Analytics',
                 description:
-                    'Build better habits by tracking daily progress and maintaining streaks.',
-                color: theme.colorScheme.tertiary,
-                image: _buildHabitIcon(),
-              ),
-              _buildPage(
-                title: '📈 Statistics',
-                description:
-                    'Visualize your productivity with charts and detailed analytics.',
-                color: const Color(0xFF4CAF50),
+                    'Track completed tasks, focus duration, and overall time management progress with clear charts.',
+                color: const Color(0xFF7C4DFF),
                 image: _buildStatsIcon(),
               ),
             ],
@@ -120,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       borderRadius: BorderRadius.circular(4),
                       color: _currentPage == index
                           ? theme.colorScheme.primary
-                          : theme.colorScheme.outline.withOpacity(0.3),
+                          : theme.colorScheme.outline.withValues(alpha: 0.3),
                     ),
                   ),
                 ),
@@ -174,7 +172,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
+          colors: [color.withValues(alpha: 0.1), color.withValues(alpha: 0.05)],
         ),
       ),
       child: Column(
@@ -202,7 +200,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 height: 1.5,
                 color: Theme.of(
                   context,
-                ).colorScheme.onBackground.withOpacity(0.7),
+                ).colorScheme.onSurface.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
@@ -219,12 +217,30 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         height: 120,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
         ),
         child: Icon(
-          Icons.done_all,
+          Icons.grid_view_rounded,
           size: 60,
           color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScheduleIcon() {
+    return Center(
+      child: Container(
+        width: 120,
+        height: 120,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFF00897B).withValues(alpha: 0.2),
+        ),
+        child: const Icon(
+          Icons.calendar_view_day_rounded,
+          size: 60,
+          color: Color(0xFF00897B),
         ),
       ),
     );
@@ -237,30 +253,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         height: 120,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
+          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
         ),
         child: Icon(
-          Icons.timer,
+          Icons.timer_outlined,
           size: 60,
           color: Theme.of(context).colorScheme.secondary,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHabitIcon() {
-    return Center(
-      child: Container(
-        width: 120,
-        height: 120,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Theme.of(context).colorScheme.tertiary.withOpacity(0.2),
-        ),
-        child: Icon(
-          Icons.favorite,
-          size: 60,
-          color: Theme.of(context).colorScheme.tertiary,
         ),
       ),
     );
@@ -273,9 +271,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         height: 120,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: const Color(0xFF4CAF50).withOpacity(0.2),
+          color: const Color(0xFF7C4DFF).withValues(alpha: 0.2),
         ),
-        child: const Icon(Icons.bar_chart, size: 60, color: Color(0xFF4CAF50)),
+        child: const Icon(
+          Icons.analytics_outlined,
+          size: 60,
+          color: Color(0xFF7C4DFF),
+        ),
       ),
     );
   }

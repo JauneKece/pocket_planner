@@ -4,8 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 class PomodoroSessionsChart extends StatelessWidget {
   final Map<DateTime, int> dailySessions;
 
-  const PomodoroSessionsChart({required this.dailySessions, Key? key})
-    : super(key: key);
+  const PomodoroSessionsChart({required this.dailySessions, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +77,7 @@ class PomodoroSessionsChart extends StatelessWidget {
               dotData: const FlDotData(show: true),
               belowBarData: BarAreaData(
                 show: true,
-                color: Colors.orange.withOpacity(0.3),
+                color: Colors.orange.withValues(alpha: 0.3),
               ),
             ),
           ],

@@ -9,7 +9,7 @@ import '../bloc/habit_state.dart';
 class AddEditHabitScreen extends StatefulWidget {
   final Habit? habit;
 
-  const AddEditHabitScreen({Key? key, this.habit}) : super(key: key);
+  const AddEditHabitScreen({super.key, this.habit});
 
   @override
   State<AddEditHabitScreen> createState() => _AddEditHabitScreenState();
@@ -21,6 +21,7 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
   late String selectedFrequency;
   late int selectedColor;
   late String selectedIcon;
+  TimeOfDay? _selectedReminderTime;
   final List<String> frequencyOptions = ['daily', 'weekly'];
   final List<int> colorOptions = [
     0xFFE91E63, // Pink
@@ -64,6 +65,16 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
     selectedFrequency = habit?.frequency ?? 'daily';
     selectedColor = habit?.color ?? colorOptions[0];
     selectedIcon = habit?.icon ?? iconOptions[0];
+    // Parse existing reminder time
+    if (habit?.reminderTime != null) {
+      final parts = habit!.reminderTime!.split(':');
+      if (parts.length == 2) {
+        _selectedReminderTime = TimeOfDay(
+          hour: int.tryParse(parts[0]) ?? 8,
+          minute: int.tryParse(parts[1]) ?? 0,
+        );
+      }
+    }
   }
 
   @override
@@ -188,7 +199,7 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
                         boxShadow: selectedColor == color
                             ? [
                                 BoxShadow(
-                                  color: Color(color).withOpacity(0.5),
+                                  color: Color(color).withValues(alpha: 0.5),
                                   blurRadius: 8,
                                   spreadRadius: 2,
                                 ),
@@ -222,7 +233,7 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
                       height: 48,
                       decoration: BoxDecoration(
                         color: selectedIcon == icon
-                            ? Color(selectedColor).withOpacity(0.2)
+                            ? Color(selectedColor).withValues(alpha: 0.2)
                             : Colors.grey[200],
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
@@ -238,6 +249,61 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
                     ),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: 32),
+
+              // Reminder Time Section
+              const Text(
+                'Daily Reminder',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: _pickReminderTime,
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.notifications_active_outlined,
+                        color: _selectedReminderTime != null
+                            ? Color(selectedColor)
+                            : Colors.grey,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _selectedReminderTime != null
+                              ? 'Remind me at ${_selectedReminderTime!.format(context)}'
+                              : 'No reminder set (tap to add)',
+                          style: TextStyle(
+                            color: _selectedReminderTime != null
+                                ? null
+                                : Colors.grey[600],
+                          ),
+                        ),
+                      ),
+                      if (_selectedReminderTime != null)
+                        IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () =>
+                              setState(() => _selectedReminderTime = null),
+                          tooltip: 'Remove reminder',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 32),
 
@@ -267,6 +333,14 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
       return;
     }
 
+    // Convert TimeOfDay? to "HH:mm" string
+    String? reminderTimeStr;
+    if (_selectedReminderTime != null) {
+      final h = _selectedReminderTime!.hour.toString().padLeft(2, '0');
+      final m = _selectedReminderTime!.minute.toString().padLeft(2, '0');
+      reminderTimeStr = '$h:$m';
+    }
+
     final habit = Habit(
       id: widget.habit?.id ?? const Uuid().v4(),
       name: nameController.text,
@@ -279,12 +353,24 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
       icon: selectedIcon,
       active: true,
       createdAt: widget.habit?.createdAt ?? DateTime.now(),
+      reminderTime: reminderTimeStr,
     );
 
     if (widget.habit == null) {
       context.read<HabitBloc>().add(CreateHabitEvent(habit));
     } else {
       context.read<HabitBloc>().add(UpdateHabitEvent(habit));
+    }
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _selectedReminderTime ?? const TimeOfDay(hour: 8, minute: 0),
+      helpText: 'Set daily reminder time',
+    );
+    if (picked != null) {
+      setState(() => _selectedReminderTime = picked);
     }
   }
 }

@@ -8,8 +8,7 @@ class AddEditTimeBlockScreen extends StatefulWidget {
   final TimeBlock? block;
   final DateTime? initialDate;
 
-  const AddEditTimeBlockScreen({Key? key, this.block, this.initialDate})
-    : super(key: key);
+  const AddEditTimeBlockScreen({super.key, this.block, this.initialDate});
 
   @override
   State<AddEditTimeBlockScreen> createState() => _AddEditTimeBlockScreenState();

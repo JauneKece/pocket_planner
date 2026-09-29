@@ -11,14 +11,14 @@ class QuadrantCard extends StatelessWidget {
   final int quadrantId;
 
   const QuadrantCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.subtitle,
     required this.icon,
     required this.color,
     required this.tasks,
     required this.quadrantId,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,9 @@ class QuadrantCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? color.withValues(alpha: 0.08) : color.withValues(alpha: 0.04),
+        color: isDark
+            ? color.withValues(alpha: 0.08)
+            : color.withValues(alpha: 0.04),
         border: Border.all(color: color.withValues(alpha: 0.4), width: 1.5),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
@@ -89,7 +91,10 @@ class QuadrantCard extends StatelessWidget {
                 ),
                 // Task Count Badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: color,
                     borderRadius: BorderRadius.circular(12),
@@ -134,7 +139,8 @@ class QuadrantCard extends StatelessWidget {
                 : ListView.separated(
                     padding: const EdgeInsets.all(8),
                     itemCount: tasks.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 6),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 6),
                     itemBuilder: (context, index) {
                       final task = tasks[index];
                       return _TaskTile(task: task, cardColor: color);
@@ -151,10 +157,7 @@ class _TaskTile extends StatelessWidget {
   final Task task;
   final Color cardColor;
 
-  const _TaskTile({
-    required this.task,
-    required this.cardColor,
-  });
+  const _TaskTile({required this.task, required this.cardColor});
 
   @override
   Widget build(BuildContext context) {

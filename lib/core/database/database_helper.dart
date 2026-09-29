@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -94,7 +94,8 @@ class DatabaseHelper {
         color INTEGER NOT NULL,
         icon TEXT,
         active INTEGER NOT NULL DEFAULT 1,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        reminder_time TEXT
       )
     ''');
 
@@ -271,6 +272,17 @@ class DatabaseHelper {
       await db.execute(
         'CREATE INDEX idx_schedule_conflicts_block ON schedule_conflicts(time_block_id)',
       );
+    }
+
+    if (oldVersion < 4) {
+      // Add reminder_time column to habits table for push notification scheduling
+      try {
+        await db.execute(
+          'ALTER TABLE habits ADD COLUMN reminder_time TEXT',
+        );
+      } catch (_) {
+        // Column may already exist on fresh installs from version 4 schema
+      }
     }
   }
 

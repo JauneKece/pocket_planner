@@ -30,7 +30,7 @@ class PomodoroProgressCircle extends StatelessWidget {
             width: 250,
             height: 250,
             decoration: BoxDecoration(
-              color: _getPhaseColor(context, phase).withOpacity(0.1),
+              color: _getPhaseColor(context, phase).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
           ),
@@ -96,7 +96,7 @@ class _ProgressCirclePainter extends CustomPainter {
       center,
       radius,
       Paint()
-        ..color = color.withOpacity(0.2)
+        ..color = color.withValues(alpha: 0.2)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4,
     );

@@ -9,7 +9,7 @@ import 'package:pocket_planner/features/habits/domain/repositories/habit_reposit
 
 class FakeHabitRepository implements HabitRepository {
   final Habit? habitToReturn;
-  
+
   FakeHabitRepository({this.habitToReturn});
 
   @override
@@ -19,10 +19,12 @@ class FakeHabitRepository implements HabitRepository {
   Future<List<HabitLog>> getHabitLogs(String habitId) async => [];
 
   @override
-  Future<int> getHabitStreak(String habitId) async => habitToReturn != null ? 5 : 0;
+  Future<int> getHabitStreak(String habitId) async =>
+      habitToReturn != null ? 5 : 0;
 
   @override
-  Future<int> getCompletionRate(String habitId, int days) async => habitToReturn != null ? 20 : 0;
+  Future<int> getCompletionRate(String habitId, int days) async =>
+      habitToReturn != null ? 20 : 0;
 
   @override
   Future<List<Habit>> getActiveHabits() async => [];
@@ -33,7 +35,6 @@ class FakeHabitRepository implements HabitRepository {
   @override
   Future<void> createHabit(Habit habit) async {}
 
-  @override
   Future<void> saveHabit(Habit habit) async {}
 
   @override
@@ -48,28 +49,32 @@ class FakeHabitRepository implements HabitRepository {
   @override
   Future<void> logHabitCompletion(HabitLog log) async {}
 
-  @override
   Future<void> removeHabitLog(String habitId, String date) async {}
 }
 
 void main() {
   group('HabitDetailScreen Widget Tests', () {
-    testWidgets('HabitDetailScreen should display loading indicator initially', (WidgetTester tester) async {
-      final fakeRepository = FakeHabitRepository(habitToReturn: null);
+    testWidgets(
+      'HabitDetailScreen should display loading indicator initially',
+      (WidgetTester tester) async {
+        final fakeRepository = FakeHabitRepository(habitToReturn: null);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: BlocProvider(
-            create: (context) => HabitDetailCubit(repository: fakeRepository),
-            child: const HabitDetailScreen(habitId: 'habit_1'),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BlocProvider(
+              create: (context) => HabitDetailCubit(repository: fakeRepository),
+              child: const HabitDetailScreen(habitId: 'habit_1'),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      },
+    );
 
-    testWidgets('HabitDetailScreen should display habit details when loaded', (WidgetTester tester) async {
+    testWidgets('HabitDetailScreen should display habit details when loaded', (
+      WidgetTester tester,
+    ) async {
       final testHabit = Habit(
         id: 'habit_1',
         name: 'Morning Exercise',
@@ -86,7 +91,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: BlocProvider(
-            create: (context) => HabitDetailCubit(repository: fakeRepository)..loadHabitDetail('habit_1'),
+            create: (context) =>
+                HabitDetailCubit(repository: fakeRepository)
+                  ..loadHabitDetail('habit_1'),
             child: const HabitDetailScreen(habitId: 'habit_1'),
           ),
         ),

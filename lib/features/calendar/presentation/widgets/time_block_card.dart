@@ -9,21 +9,19 @@ class TimeBlockCard extends StatelessWidget {
   final VoidCallback? onEdit;
 
   const TimeBlockCard({
-    Key? key,
+    super.key,
     required this.block,
     required this.onTap,
     this.onDelete,
     this.onEdit,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final duration = block.duration;
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
-    final durationString = hours > 0
-        ? '${hours}h ${minutes}m'
-        : '${minutes}m';
+    final durationString = hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
 
     final cardColor = Color(block.color ?? 0xFF6366F1);
 
@@ -33,7 +31,7 @@ class TimeBlockCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimensions.borderRadiusMedium),
         boxShadow: [
           BoxShadow(
-            color: cardColor.withOpacity(0.3),
+            color: cardColor.withValues(alpha: 0.3),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
@@ -75,7 +73,7 @@ class TimeBlockCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.2),
+                            color: Colors.black.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -108,7 +106,7 @@ class TimeBlockCard extends StatelessWidget {
                           block.note!,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -119,10 +117,7 @@ class TimeBlockCard extends StatelessWidget {
               ),
               // Popup menu button (Titik 3 dropdown)
               PopupMenuButton<String>(
-                icon: const Icon(
-                  Icons.more_vert,
-                  color: Colors.white,
-                ),
+                icon: const Icon(Icons.more_vert, color: Colors.white),
                 onSelected: (value) {
                   if (value == 'edit') {
                     if (onEdit != null) {
@@ -173,11 +168,11 @@ class TimeBlockTimeline extends StatelessWidget {
   final void Function(TimeBlock)? onBlockDelete;
 
   const TimeBlockTimeline({
-    Key? key,
+    super.key,
     required this.blocks,
     required this.onBlockTap,
     this.onBlockDelete,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

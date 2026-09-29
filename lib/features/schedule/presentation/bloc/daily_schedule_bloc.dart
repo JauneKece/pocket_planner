@@ -1,5 +1,7 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/usecases/schedule_usecases.dart';
+import '../../../../shared/services/notification_service.dart';
 import 'daily_schedule_event.dart';
 import 'daily_schedule_state.dart';
 
@@ -56,6 +58,34 @@ class DailyScheduleBloc extends Bloc<DailyScheduleEvent, DailyScheduleState> {
       }
 
       await addTaskToSchedule.call(event.scheduleItem);
+      
+      // Schedule reminder notification for daily schedule event
+      try {
+        final dateParts = event.scheduleItem.scheduledDate.split('-');
+        final timeParts = event.scheduleItem.startTime.split(':');
+        if (dateParts.length == 3 && timeParts.length == 2) {
+          final eventTime = DateTime(
+            int.parse(dateParts[0]),
+            int.parse(dateParts[1]),
+            int.parse(dateParts[2]),
+            int.parse(timeParts[0]),
+            int.parse(timeParts[1]),
+          );
+          final title = (event.scheduleItem.notes != null &&
+                  event.scheduleItem.notes!.trim().isNotEmpty)
+              ? event.scheduleItem.notes!
+              : 'Daily Schedule Task';
+          // FIX: await + use scheduleTimeBlockReminder
+          await NotificationService().scheduleTimeBlockReminder(
+            blockTitle: title,
+            startTime: eventTime,
+            id: event.scheduleItem.id,
+          );
+        }
+      } catch (e) {
+        debugPrint('[DailyScheduleBloc] Failed to schedule notification: $e');
+      }
+
       final updatedScheduleItems = await getDailySchedule.call(event.scheduleItem.scheduledDate);
       emit(DailyScheduleLoaded(updatedScheduleItems, event.scheduleItem.scheduledDate));
     } catch (e) {
@@ -74,6 +104,7 @@ class DailyScheduleBloc extends Bloc<DailyScheduleEvent, DailyScheduleState> {
         currentDate = currentState.scheduledDate;
       }
       await removeFromSchedule.call(event.scheduleItemId);
+      NotificationService().cancelNotificationById(event.scheduleItemId);
       if (currentDate != null) {
         final scheduleItems = await getDailySchedule.call(currentDate);
         emit(DailyScheduleLoaded(scheduleItems, currentDate));

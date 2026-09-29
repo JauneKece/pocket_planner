@@ -10,8 +10,8 @@ class CategoryCard extends StatelessWidget {
     required this.category,
     this.onEdit,
     this.onDelete,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

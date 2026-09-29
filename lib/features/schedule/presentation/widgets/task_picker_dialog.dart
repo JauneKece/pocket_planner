@@ -6,10 +6,10 @@ class TaskPickerDialog extends StatefulWidget {
   final Function(Task) onTaskSelected;
 
   const TaskPickerDialog({
-    Key? key,
+    super.key,
     required this.availableTasks,
     required this.onTaskSelected,
-  }) : super(key: key);
+  });
 
   @override
   State<TaskPickerDialog> createState() => _TaskPickerDialogState();
@@ -132,7 +132,7 @@ class _TaskPickerDialogState extends State<TaskPickerDialog> {
                         decoration: BoxDecoration(
                           color: _getPriorityColor(
                             task.priority,
-                          ).withOpacity(0.2),
+                          ).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(

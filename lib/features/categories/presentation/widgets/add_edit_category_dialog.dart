@@ -38,7 +38,7 @@ const List<String> categoryIcons = [
 class AddEditCategoryDialog extends StatefulWidget {
   final Category? category;
 
-  const AddEditCategoryDialog({this.category, Key? key}) : super(key: key);
+  const AddEditCategoryDialog({this.category, super.key});
 
   @override
   State<AddEditCategoryDialog> createState() => _AddEditCategoryDialogState();
@@ -170,7 +170,7 @@ class _AddEditCategoryDialogState extends State<AddEditCategoryDialog> {
             final category = Category(
               id: widget.category?.id ?? DateTime.now().toString(),
               name: nameController.text,
-              color: selectedColor.value,
+              color: selectedColor.toARGB32(),
               icon: selectedIcon,
               createdAt: widget.category?.createdAt ?? DateTime.now(),
             );

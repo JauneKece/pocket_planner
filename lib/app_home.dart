@@ -9,7 +9,7 @@ import 'features/schedule/presentation/screens/daily_schedule_screen.dart';
 import 'features/habits/presentation/screens/habit_coming_soon_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -37,10 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final safeIndex = _selectedIndex.clamp(0, _pages.length - 1);
 
     return Scaffold(
-      body: IndexedStack(
-        index: safeIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: safeIndex, children: _pages),
       bottomNavigationBar: NavigationBar(
         key: ValueKey('nav_bar_$safeIndex'),
         selectedIndex: safeIndex,
@@ -78,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Tab 1: Task List & Eisenhower Matrix
 class CombinedTaskScreen extends StatelessWidget {
-  const CombinedTaskScreen({Key? key}) : super(key: key);
+  const CombinedTaskScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -95,10 +92,7 @@ class CombinedTaskScreen extends StatelessWidget {
           ),
         ),
         body: const TabBarView(
-          children: [
-            TaskListScreen(),
-            EisenhowerMatrixScreen(),
-          ],
+          children: [TaskListScreen(), EisenhowerMatrixScreen()],
         ),
       ),
     );
@@ -107,7 +101,7 @@ class CombinedTaskScreen extends StatelessWidget {
 
 /// Tab 2: Time Blocking Calendar & Daily Schedule
 class CombinedScheduleScreen extends StatelessWidget {
-  const CombinedScheduleScreen({Key? key}) : super(key: key);
+  const CombinedScheduleScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -124,10 +118,7 @@ class CombinedScheduleScreen extends StatelessWidget {
           ),
         ),
         body: const TabBarView(
-          children: [
-            DailyCalendarScreen(),
-            DailyScheduleScreen(),
-          ],
+          children: [DailyCalendarScreen(), DailyScheduleScreen()],
         ),
       ),
     );
@@ -136,7 +127,7 @@ class CombinedScheduleScreen extends StatelessWidget {
 
 /// Tab 4: Habits, Statistics & Category Management
 class CombinedMoreScreen extends StatelessWidget {
-  const CombinedMoreScreen({Key? key}) : super(key: key);
+  const CombinedMoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -164,4 +155,3 @@ class CombinedMoreScreen extends StatelessWidget {
     );
   }
 }
-

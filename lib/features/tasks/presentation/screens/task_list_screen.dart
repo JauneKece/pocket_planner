@@ -8,7 +8,7 @@ import '../../../categories/presentation/bloc/category_bloc.dart';
 import '../../../categories/domain/entities/category.dart';
 
 class TaskListScreen extends StatefulWidget {
-  const TaskListScreen({Key? key}) : super(key: key);
+  const TaskListScreen({super.key});
 
   @override
   State<TaskListScreen> createState() => _TaskListScreenState();
@@ -162,7 +162,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                 ),
                               ),
                             );
-                          }).toList(),
+                          }),
                         ],
                       ),
                     ),

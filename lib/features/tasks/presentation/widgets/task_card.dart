@@ -16,13 +16,13 @@ class TaskCard extends StatelessWidget {
   final Category? category;
 
   const TaskCard({
-    Key? key,
+    super.key,
     required this.task,
     required this.onTap,
     this.onDelete,
     this.onComplete,
     this.category,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class TaskCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: theme.dividerColor.withOpacity(0.2),
+          color: theme.dividerColor.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -79,7 +79,7 @@ class TaskCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: categoryColor.withOpacity(0.15),
+                              color: categoryColor.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
@@ -131,7 +131,11 @@ class TaskCard extends StatelessWidget {
                           value: 'complete',
                           child: Row(
                             children: [
-                              Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
+                              Icon(
+                                Icons.check_circle_outline,
+                                color: Colors.green,
+                                size: 20,
+                              ),
                               SizedBox(width: 8),
                               Text('Complete'),
                             ],
@@ -141,7 +145,11 @@ class TaskCard extends StatelessWidget {
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                            Icon(
+                              Icons.delete_outline,
+                              color: Colors.red,
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Text('Delete', style: TextStyle(color: Colors.red)),
                           ],

@@ -9,7 +9,7 @@ import 'add_edit_habit_screen.dart';
 import 'habit_detail_screen.dart';
 
 class HabitListScreen extends StatefulWidget {
-  const HabitListScreen({Key? key}) : super(key: key);
+  const HabitListScreen({super.key});
 
   @override
   State<HabitListScreen> createState() => _HabitListScreenState();
@@ -99,7 +99,9 @@ class _HabitListScreenState extends State<HabitListScreen> {
                             completed: true,
                           ),
                         );
-                        context.read<HabitBloc>().add(const GetActiveHabitsEvent());
+                        context.read<HabitBloc>().add(
+                          const GetActiveHabitsEvent(),
+                        );
                       },
                       onEdit: () {
                         Navigator.of(context).push(

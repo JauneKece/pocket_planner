@@ -1,8 +1,10 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/time_block.dart';
 import '../../domain/usecases/get_time_blocks.dart';
 import '../../domain/usecases/manage_time_blocks.dart';
+import '../../../../shared/services/notification_service.dart';
 
 part 'calendar_event.dart';
 part 'calendar_state.dart';
@@ -75,6 +77,19 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
       }
 
       await createTimeBlock.call(event.block);
+      
+      // Schedule notification reminder 5 mins before start time
+      // FIX: await to ensure scheduling completes before continuing
+      try {
+        await NotificationService().scheduleTimeBlockReminder(
+          blockTitle: event.block.title,
+          startTime: event.block.startTime,
+          id: event.block.id,
+        );
+      } catch (e) {
+        debugPrint('[CalendarBloc] Failed to schedule notification: $e');
+      }
+
       final blocks = await getTimeBlocksByDate.call(_selectedDate);
       emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
@@ -94,6 +109,16 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
       }
 
       await updateTimeBlock.call(event.block);
+      // FIX: await to ensure scheduling completes before continuing
+      try {
+        await NotificationService().scheduleTimeBlockReminder(
+          blockTitle: event.block.title,
+          startTime: event.block.startTime,
+          id: event.block.id,
+        );
+      } catch (e) {
+        debugPrint('[CalendarBloc] Failed to reschedule notification on update: $e');
+      }
       final blocks = await getTimeBlocksByDate.call(_selectedDate);
       emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {
@@ -107,6 +132,7 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
   ) async {
     try {
       await deleteTimeBlock.call(event.blockId);
+      NotificationService().cancelNotificationById(event.blockId);
       final blocks = await getTimeBlocksByDate.call(_selectedDate);
       emit(TimeBlocksLoaded(blocks, _selectedDate));
     } catch (e) {

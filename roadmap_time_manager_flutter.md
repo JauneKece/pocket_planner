@@ -586,8 +586,13 @@ Minggu 16–17
 
 ```
 Daftar Isu & Perbaikan Prioritas:
-├── [x] 1. Notifikasi / Reminder lokal belum berhasil / belum berjalan
-│       └── Perbaiki trigger flutter_local_notifications & permission handling di Android.
+├── [x] 1. Notifikasi / Reminder lokal belum berhasil / belum berjalan (Overhaul & Fix System Notifikasi)
+│       ├── [Rencana Implementasi]:
+│       │   ├── [x] Fix Konfigurasi Timezone (`flutter_timezone` + `tz.setLocalLocation`) agar `zonedSchedule` mengikuti WIB / timezone lokal.
+│       │   ├── [x] Fix Notification ID Collision: ganti ID hash judul statis dengan ID unik entitas (`id.hashCode.abs()`).
+│       │   ├── [x] Fix Offset & Silent Drop: buat logika toleransi waktu jika offset 5 menit di masa lalu tapi waktu mulai masih di masa depan.
+│       │   ├── [x] Fix Task Deadline Notification: tambahkan fallback pemicuan pada saat deadline tiba dan H-1 jam.
+│       │   └── [x] Integrasi BLoC & Cancellation: tambahkan `cancelNotification` saat item dibatalkan/dihapus pada Daily Schedule, Time Block, dan Task BLoC.
 ├── [x] 2. Task yang dijadwalkan belum terlihat di Kalender
 │       └── Integrasikan data DailyScheduleItem ke tampilan TimeBlock/Calendar.
 ├── [x] 3. Pembuatan jadwal baru gagal / tidak muncul di tampilan Jadwal Harian

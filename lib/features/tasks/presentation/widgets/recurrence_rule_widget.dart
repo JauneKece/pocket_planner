@@ -6,10 +6,10 @@ class RecurrenceRuleWidget extends StatefulWidget {
   final ValueChanged<RecurrenceRule?> onChanged;
 
   const RecurrenceRuleWidget({
-    Key? key,
+    super.key,
     this.initialRule,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   State<RecurrenceRuleWidget> createState() => _RecurrenceRuleWidgetState();

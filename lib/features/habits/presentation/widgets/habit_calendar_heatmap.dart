@@ -7,11 +7,11 @@ class HabitCalendarHeatmap extends StatelessWidget {
   final int weeksToShow;
 
   const HabitCalendarHeatmap({
-    Key? key,
+    super.key,
     required this.habitId,
     required this.logs,
     this.weeksToShow = 12,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

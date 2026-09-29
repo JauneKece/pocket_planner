@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/usecases/get_tasks.dart';
 import '../../domain/usecases/create_task.dart';
@@ -71,12 +72,17 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     try {
       await createTask.call(event.task);
       if (event.task.dueDate != null) {
-        NotificationService().scheduleTaskDeadlineNotification(
-          taskId: event.task.id,
-          taskTitle: event.task.title,
-          deadline: event.task.dueDate!,
-          isOneDayBefore: true,
-        );
+        // FIX: await to ensure notification is scheduled before state change
+        try {
+          await NotificationService().scheduleTaskDeadlineNotification(
+            taskId: event.task.id,
+            taskTitle: event.task.title,
+            deadline: event.task.dueDate!,
+            isOneDayBefore: true,
+          );
+        } catch (e) {
+          debugPrint('[TaskBloc] Failed to schedule deadline notification: $e');
+        }
       }
       emit(TaskAdded(event.task));
       add(LoadTasksEvent());
@@ -92,12 +98,17 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     try {
       await updateTask.call(event.task);
       if (event.task.dueDate != null) {
-        NotificationService().scheduleTaskDeadlineNotification(
-          taskId: event.task.id,
-          taskTitle: event.task.title,
-          deadline: event.task.dueDate!,
-          isOneDayBefore: true,
-        );
+        // FIX: await to ensure notification is rescheduled before state change
+        try {
+          await NotificationService().scheduleTaskDeadlineNotification(
+            taskId: event.task.id,
+            taskTitle: event.task.title,
+            deadline: event.task.dueDate!,
+            isOneDayBefore: true,
+          );
+        } catch (e) {
+          debugPrint('[TaskBloc] Failed to reschedule deadline notification: $e');
+        }
       }
       emit(TaskUpdated(event.task));
       add(LoadTasksEvent());
@@ -112,6 +123,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   ) async {
     try {
       await deleteTask.call(event.taskId);
+      NotificationService().cancelNotificationById(event.taskId);
       emit(TaskDeleted(event.taskId));
       add(LoadTasksEvent());
     } catch (e) {
@@ -125,6 +137,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   ) async {
     try {
       await completeTask.call(event.taskId);
+      NotificationService().cancelNotificationById(event.taskId);
       emit(TaskCompleted(event.taskId));
       add(LoadTasksEvent());
     } catch (e) {

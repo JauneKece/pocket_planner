@@ -81,6 +81,7 @@ class HabitDao {
       icon: map['icon'],
       active: map['active'] == 1,
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at']),
+      reminderTime: map['reminder_time'] as String?,
     );
   }
 
@@ -95,6 +96,7 @@ class HabitDao {
       'icon': habit.icon,
       'active': habit.active ? 1 : 0,
       'created_at': habit.createdAt.millisecondsSinceEpoch,
+      'reminder_time': habit.reminderTime,
     };
   }
 }

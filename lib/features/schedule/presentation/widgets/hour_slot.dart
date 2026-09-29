@@ -15,7 +15,7 @@ class HourSlot extends StatelessWidget {
   final double? currentMinuteFraction; // 0.0 - 1.0 for red line position
 
   const HourSlot({
-    Key? key,
+    super.key,
     required this.hourOfDay,
     required this.tasksInHour,
     required this.taskMap,
@@ -25,7 +25,7 @@ class HourSlot extends StatelessWidget {
     this.hasConflict = false,
     this.isCurrentHour = false,
     this.currentMinuteFraction,
-  }) : super(key: key);
+  });
 
   String _formatHourLabel(int hour) {
     final period = hour >= 12 ? 'PM' : 'AM';
@@ -44,7 +44,7 @@ class HourSlot extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: theme.dividerColor.withOpacity(0.15),
+                color: theme.dividerColor.withValues(alpha: 0.15),
                 width: 1,
               ),
               left: BorderSide(
@@ -53,8 +53,10 @@ class HourSlot extends StatelessWidget {
               ),
             ),
             color: hasConflict
-                ? Colors.orange.withOpacity(0.08)
-                : (isCurrentHour ? theme.primaryColor.withOpacity(0.03) : null),
+                ? Colors.orange.withValues(alpha: 0.08)
+                : (isCurrentHour
+                      ? theme.primaryColor.withValues(alpha: 0.03)
+                      : null),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,17 +70,21 @@ class HourSlot extends StatelessWidget {
                   _formatHourLabel(hourOfDay),
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: isCurrentHour ? FontWeight.bold : FontWeight.w500,
+                    fontWeight: isCurrentHour
+                        ? FontWeight.bold
+                        : FontWeight.w500,
                     color: isCurrentHour
                         ? Colors.red
-                        : theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+                        : theme.textTheme.bodySmall?.color?.withValues(
+                            alpha: 0.7,
+                          ),
                   ),
                 ),
               ),
               // Vertical Divider Line
               Container(
                 width: 1,
-                color: theme.dividerColor.withOpacity(0.15),
+                color: theme.dividerColor.withValues(alpha: 0.15),
               ),
               // Content Area (Tasks / Add slot)
               Expanded(
@@ -122,14 +128,17 @@ class HourSlot extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.orange.withOpacity(0.9),
+                                color: Colors.orange.withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.warning_amber_rounded,
-                                      size: 12, color: Colors.white),
+                                  Icon(
+                                    Icons.warning_amber_rounded,
+                                    size: 12,
+                                    color: Colors.white,
+                                  ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Schedule Conflict',
@@ -152,14 +161,18 @@ class HourSlot extends StatelessWidget {
                                 Icon(
                                   Icons.add_circle_outline,
                                   size: 16,
-                                  color: theme.primaryColor.withOpacity(0.4),
+                                  color: theme.primaryColor.withValues(
+                                    alpha: 0.4,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Add schedule...',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: theme.hintColor.withOpacity(0.6),
+                                    color: theme.hintColor.withValues(
+                                      alpha: 0.6,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -206,12 +219,7 @@ class HourSlot extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                Expanded(
-                  child: Container(
-                    height: 2,
-                    color: Colors.red,
-                  ),
-                ),
+                Expanded(child: Container(height: 2, color: Colors.red)),
               ],
             ),
           ),

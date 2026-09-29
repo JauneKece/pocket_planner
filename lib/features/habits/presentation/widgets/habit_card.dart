@@ -10,14 +10,14 @@ class HabitCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   const HabitCard({
-    Key? key,
+    super.key,
     required this.habit,
     required this.streak,
     required this.completed,
     required this.onComplete,
     required this.onEdit,
     required this.onDelete,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +74,8 @@ class HabitCard extends StatelessWidget {
                 // More options menu
                 PopupMenuButton(
                   itemBuilder: (context) => [
-                    PopupMenuItem(child: const Text('Edit'), onTap: onEdit),
-                    PopupMenuItem(child: const Text('Delete'), onTap: onDelete),
+                    PopupMenuItem(onTap: onEdit, child: const Text('Edit')),
+                    PopupMenuItem(onTap: onDelete, child: const Text('Delete')),
                   ],
                 ),
               ],
@@ -91,7 +91,7 @@ class HabitCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.2),
+                    color: Colors.amber.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -116,7 +116,7 @@ class HabitCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.2),
+                    color: Colors.blue.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(

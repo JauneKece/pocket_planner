@@ -4,8 +4,7 @@ class StreakBadge extends StatelessWidget {
   final int streak;
   final bool isLarge;
 
-  const StreakBadge({Key? key, required this.streak, this.isLarge = false})
-    : super(key: key);
+  const StreakBadge({super.key, required this.streak, this.isLarge = false});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +13,7 @@ class StreakBadge extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.amber.withOpacity(0.1),
+            color: Colors.amber.withValues(alpha: 0.1),
             shape: BoxShape.circle,
             border: Border.all(color: Colors.amber, width: 3),
           ),
@@ -44,7 +43,7 @@ class StreakBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.amber.withOpacity(0.2),
+        color: Colors.amber.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(

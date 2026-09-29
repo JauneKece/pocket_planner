@@ -5,7 +5,7 @@ import '../../../tasks/presentation/bloc/task_bloc.dart';
 import '../widgets/quadrant_card.dart';
 
 class EisenhowerMatrixScreen extends StatefulWidget {
-  const EisenhowerMatrixScreen({Key? key}) : super(key: key);
+  const EisenhowerMatrixScreen({super.key});
 
   @override
   State<EisenhowerMatrixScreen> createState() => _EisenhowerMatrixScreenState();
@@ -69,7 +69,9 @@ class _EisenhowerMatrixScreenState extends State<EisenhowerMatrixScreen> {
             return LayoutBuilder(
               builder: (context, constraints) {
                 final quadrantHeight = (constraints.maxHeight - 100) / 2;
-                final effectiveHeight = quadrantHeight < 280.0 ? 280.0 : quadrantHeight;
+                final effectiveHeight = quadrantHeight < 280.0
+                    ? 280.0
+                    : quadrantHeight;
 
                 return SingleChildScrollView(
                   child: Padding(
@@ -80,12 +82,18 @@ class _EisenhowerMatrixScreenState extends State<EisenhowerMatrixScreen> {
                         // Header description banner
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+                            color: theme.colorScheme.primaryContainer
+                                .withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.15,
+                              ),
                             ),
                           ),
                           child: Row(

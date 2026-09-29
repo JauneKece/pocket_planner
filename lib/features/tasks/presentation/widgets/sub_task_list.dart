@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/task.dart';
 import '../bloc/task_bloc.dart';
-import 'task_card.dart';
 
 class SubTaskListWidget extends StatefulWidget {
   final String parentTaskId;
   final List<Task> subTasks;
 
   const SubTaskListWidget({
-    Key? key,
+    super.key,
     required this.parentTaskId,
     required this.subTasks,
-  }) : super(key: key);
+  });
 
   @override
   State<SubTaskListWidget> createState() => _SubTaskListWidgetState();
@@ -111,10 +110,12 @@ class _SubTaskListWidgetState extends State<SubTaskListWidget> {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outline.withOpacity(0.2)),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.2),
+        ),
         borderRadius: BorderRadius.circular(8),
         color: isCompleted
-            ? theme.colorScheme.primaryContainer.withOpacity(0.3)
+            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.3)
             : theme.colorScheme.surface,
       ),
       child: ListTile(

@@ -14,7 +14,7 @@ class HourlyTimeline extends StatelessWidget {
   final DateTime selectedDate;
 
   const HourlyTimeline({
-    Key? key,
+    super.key,
     required this.scheduleItems,
     required this.taskMap,
     required this.conflictHours,
@@ -22,13 +22,14 @@ class HourlyTimeline extends StatelessWidget {
     required this.onRemoveTask,
     required this.onCompleteTask,
     required this.selectedDate,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final now = DateTime.now();
-    final isToday = now.year == selectedDate.year &&
+    final isToday =
+        now.year == selectedDate.year &&
         now.month == selectedDate.month &&
         now.day == selectedDate.day;
 
@@ -41,8 +42,9 @@ class HourlyTimeline extends StatelessWidget {
           Column(
             children: List.generate(24, (hour) {
               final isCurrentHour = isToday && now.hour == hour;
-              final currentMinuteFraction =
-                  isCurrentHour ? (now.minute / 60.0) : null;
+              final currentMinuteFraction = isCurrentHour
+                  ? (now.minute / 60.0)
+                  : null;
 
               return HourSlot(
                 hourOfDay: hour,
@@ -68,13 +70,20 @@ class HourlyTimeline extends StatelessWidget {
             if (startParts.isEmpty || endParts.isEmpty) return const SizedBox();
 
             final startHour = int.tryParse(startParts[0]) ?? 0;
-            final startMin = startParts.length > 1 ? (int.tryParse(startParts[1]) ?? 0) : 0;
+            final startMin = startParts.length > 1
+                ? (int.tryParse(startParts[1]) ?? 0)
+                : 0;
             final endHour = int.tryParse(endParts[0]) ?? (startHour + 1);
-            final endMin = endParts.length > 1 ? (int.tryParse(endParts[1]) ?? 0) : 0;
+            final endMin = endParts.length > 1
+                ? (int.tryParse(endParts[1]) ?? 0)
+                : 0;
 
             final startTotalMinutes = startHour * 60 + startMin;
             final endTotalMinutes = endHour * 60 + endMin;
-            final durationMinutes = (endTotalMinutes - startTotalMinutes).clamp(15, 24 * 60);
+            final durationMinutes = (endTotalMinutes - startTotalMinutes).clamp(
+              15,
+              24 * 60,
+            );
 
             final topOffset = (startTotalMinutes / 60.0) * slotHeight;
             final cardHeight = (durationMinutes / 60.0) * slotHeight;
@@ -94,7 +103,7 @@ class HourlyTimeline extends StatelessWidget {
                 },
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );

@@ -52,7 +52,7 @@ void main() {
     });
 
     test('createHabit should call habitDao insertHabit', () async {
-      when(mockHabitDao.insertHabit(testHabit)).thenAnswer((_) async => null);
+      when(mockHabitDao.insertHabit(testHabit)).thenAnswer((_) async {});
 
       await repository.createHabit(testHabit);
 
@@ -60,7 +60,7 @@ void main() {
     });
 
     test('updateHabit should call habitDao updateHabit', () async {
-      when(mockHabitDao.updateHabit(testHabit)).thenAnswer((_) async => null);
+      when(mockHabitDao.updateHabit(testHabit)).thenAnswer((_) async {});
 
       await repository.updateHabit(testHabit);
 
@@ -68,7 +68,7 @@ void main() {
     });
 
     test('deleteHabit should call habitDao deleteHabit', () async {
-      when(mockHabitDao.deleteHabit('habit_1')).thenAnswer((_) async => null);
+      when(mockHabitDao.deleteHabit('habit_1')).thenAnswer((_) async {});
 
       await repository.deleteHabit('habit_1');
 
@@ -87,7 +87,7 @@ void main() {
     });
 
     test('logHabitCompletion should call habitLogDao insertLog', () async {
-      when(mockHabitLogDao.insertLog(testLog)).thenAnswer((_) async => null);
+      when(mockHabitLogDao.insertLog(testLog)).thenAnswer((_) async {});
 
       await repository.logHabitCompletion(testLog);
 

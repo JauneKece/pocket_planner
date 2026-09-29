@@ -19,9 +19,10 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupDependencies();
 
-  // Initialize notification service
+  // Initialize notification service & request permissions on first launch
   final notificationService = NotificationService();
   await notificationService.initializeNotifications();
+  await notificationService.requestPermissions();
 
   runApp(const MyApp());
 }

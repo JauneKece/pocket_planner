@@ -10,6 +10,8 @@ class Habit extends Equatable {
   final String? icon; // emoji atau icon name
   final bool active;
   final DateTime createdAt;
+  /// Daily reminder time in "HH:mm" format (e.g., "08:00"). Null = no reminder.
+  final String? reminderTime;
 
   const Habit({
     required this.id,
@@ -21,6 +23,7 @@ class Habit extends Equatable {
     this.icon,
     required this.active,
     required this.createdAt,
+    this.reminderTime,
   });
 
   Habit copyWith({
@@ -33,6 +36,7 @@ class Habit extends Equatable {
     String? icon,
     bool? active,
     DateTime? createdAt,
+    Object? reminderTime = _sentinel,
   }) {
     return Habit(
       id: id ?? this.id,
@@ -44,6 +48,9 @@ class Habit extends Equatable {
       icon: icon ?? this.icon,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
+      reminderTime: reminderTime == _sentinel
+          ? this.reminderTime
+          : reminderTime as String?,
     );
   }
 
@@ -58,5 +65,9 @@ class Habit extends Equatable {
     icon,
     active,
     createdAt,
+    reminderTime,
   ];
 }
+
+/// Sentinel object untuk copyWith nullable field
+const _sentinel = Object();

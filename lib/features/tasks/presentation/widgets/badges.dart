@@ -6,8 +6,7 @@ class PriorityBadge extends StatelessWidget {
   final int priority;
   final double? fontSize;
 
-  const PriorityBadge({Key? key, required this.priority, this.fontSize = 12})
-    : super(key: key);
+  const PriorityBadge({super.key, required this.priority, this.fontSize = 12});
 
   @override
   Widget build(BuildContext context) {
@@ -17,17 +16,17 @@ class PriorityBadge extends StatelessWidget {
 
     switch (priority) {
       case AppConstants.priorityLow:
-        backgroundColor = AppColors.priorityLow.withOpacity(0.2);
+        backgroundColor = AppColors.priorityLow.withValues(alpha: 0.2);
         textColor = AppColors.priorityLow;
         label = 'Low';
         break;
       case AppConstants.priorityMedium:
-        backgroundColor = AppColors.priorityMedium.withOpacity(0.2);
+        backgroundColor = AppColors.priorityMedium.withValues(alpha: 0.2);
         textColor = AppColors.priorityMedium;
         label = 'Medium';
         break;
       case AppConstants.priorityHigh:
-        backgroundColor = AppColors.priorityHigh.withOpacity(0.2);
+        backgroundColor = AppColors.priorityHigh.withValues(alpha: 0.2);
         textColor = AppColors.priorityHigh;
         label = 'High';
         break;
@@ -59,8 +58,7 @@ class StatusBadge extends StatelessWidget {
   final String status;
   final double? fontSize;
 
-  const StatusBadge({Key? key, required this.status, this.fontSize = 12})
-    : super(key: key);
+  const StatusBadge({super.key, required this.status, this.fontSize = 12});
 
   @override
   Widget build(BuildContext context) {
@@ -70,17 +68,17 @@ class StatusBadge extends StatelessWidget {
 
     switch (status) {
       case AppConstants.taskStatusTodo:
-        backgroundColor = AppColors.info.withOpacity(0.2);
+        backgroundColor = AppColors.info.withValues(alpha: 0.2);
         textColor = AppColors.info;
         label = 'To Do';
         break;
       case AppConstants.taskStatusInProgress:
-        backgroundColor = AppColors.warning.withOpacity(0.2);
+        backgroundColor = AppColors.warning.withValues(alpha: 0.2);
         textColor = AppColors.warning;
         label = 'In Progress';
         break;
       case AppConstants.taskStatusDone:
-        backgroundColor = AppColors.success.withOpacity(0.2);
+        backgroundColor = AppColors.success.withValues(alpha: 0.2);
         textColor = AppColors.success;
         label = 'Done';
         break;
